@@ -1135,7 +1135,7 @@
         ramp: 38,
         // Sân mẫu theo https://taplai.com/img/baiviet/so-do-thi-lai-xe-b2.jpg
         // Mặt bằng quy đổi sang mét, giữ bề rộng dành cho luyện tập.
-        layout: { seam: 12, exit: [3, 6, 1, 4, 22, 3, 16, 9, 0, 19, -12] },
+        layout: { seam: 12, exit: [3, 6, 1, 4, 22, 3, 26, 9, 0, 25, -12] },
         dt: 1 / 120,
         // Hỗ trợ bàn phím. B chuyển chế độ khi chưa thi.
         assist: {
@@ -1456,7 +1456,7 @@
           };
           track(-71,-133,18,72,8,"C1");
           track(-132,-131,39,46,12,"D");
-          track(-120,-23,21,42,8,"B");
+          track(-115,-23,16,42,7,"B");
           const link=(x,z,X,Z)=>{
             const a=new T.Vector3(x,0,z),b=new T.Vector3(X,0,Z);
             const n=Math.ceil(a.distanceTo(b)*2);
@@ -1471,7 +1471,7 @@
           link(-93,-111,-81,-111);
           link(-132,-106,-143,-106);
           link(-99,14,-87,14);
-          link(-120,-16,-136,-16);
+
           this.openLane=(p,k)=>{
             const w=point(p,k*(this.width(p.s)/2+D.margin));
             return this.links.some(l=>Math.abs(w.z-l.z)<3.1 && w.x>=Math.min(l.x,l.X)-.3 && w.x<=Math.max(l.x,l.X)+.3);
@@ -1490,17 +1490,19 @@
             this.bay2,
             this.total,
           ].map((s, i) => s + layout.exit[i]);
-          this.bays = [this.bay1, this.bay2].map((s, i) => {
-            let w = i === 0 ? D.width + D.bayExtra : D.car + D.longExtra,
-              d = i === 0 ? D.car + D.deepExtra : D.width + D.bayExtra;
-            return { s, w, d, parallel:i===1, l: D.apron / 2, p: this.at(s), zone: [s + w / 2, s + 10] };
-          });
-          for(const bay of [...this.bays]){
-            bay.index=0;
-            for(const index of [-1,1]){
-              const s=bay.s+index*(bay.parallel?8:4.2);
-              this.bays.push({...bay,index,s,p:this.at(s),zone:[s+bay.w/2,s+10]});
-            }
+          // Hình 12, 13 QCVN 40:2024/BGTVT. Dùng Vios làm xe thiết kế cố định của sân.
+          const a=standard.car,b=standard.width,E=1.2*a;
+          this.bays=[];
+          for(const index of [0,-1,1])for(const parallel of [false,true]){
+            const s=(parallel?this.bay2:this.bay1)+index*15;
+            const entry=this.at(s),w=parallel?1.5*a:b+.6,d=parallel?1.25*b:a+1;
+            const l=parallel?D.apron/2:E/2;
+            // Nhánh chữ T đi từ đường chính sang phải. Ô lùi bên trái khi đi vào.
+            const offset=D.apron/2+E+w/2;
+            const p=parallel?entry:point(entry,offset);
+            if(!parallel)p.a-=Math.PI/2;
+            this.bays.push({s,entry,p,w,d,l,offset,E,index,parallel,
+              opening:parallel?w:E,zone:[s+w/2,s+10]});
           }
           this.isCross = (s) => this.crossings.some((q) => s >= q.stop + 1 && s <= q.exit - 1);
           this.stopMarks = [
@@ -1516,10 +1518,10 @@
             K.tracks - 8,
             this.light - 17,
             this.s0 - 6,
-            this.bay1 - 18,
+            this.bay1 - 22,
             this.rail - 20,
             this.fast - 9,
-            this.bay2 - 21,
+            this.bay2 - 22,
             this.total - 32,
           ];
           this.stages = ends.map((exit, i) => {
@@ -1556,12 +1558,20 @@
             let a = this.path[i - 1],
               b = this.path[i];
             for (let k of [-1, 1]) {
-              let bay = this.bays.find((v) => Math.abs((a.s + b.s) / 2 - v.s) < v.w / 2);
+              let bay = this.bays.find((v) => Math.abs((a.s + b.s) / 2 - v.s) < v.opening / 2);
               if (bay && k === 1) continue;
               this.mark(point(a, (k * this.width(a.s)) / 2), point(b, (k * this.width(b.s)) / 2), a.s);
             }
           }
           for (let v of this.bays) {
+            if(!v.parallel){
+              const z=v.E+v.w/2;
+              const outline=[[v.l,v.w/2],[v.l,z],[-v.l,z],[-v.l,-z],[v.l,-z],[v.l,-v.w/2]];
+              for(let i=1;i<outline.length;i++){
+                if(i===2)continue;
+                this.mark(point(v.p,...outline[i-1]),point(v.p,...outline[i]),v.s);
+              }
+            }
             let pts = [
               [-1, 0],
               [-1, 1],
@@ -1570,6 +1580,15 @@
             ].map(([f, l]) => point(v.p, v.l + l * v.d, (f * v.w) / 2));
             for (let i = 1; i < 4; i++) this.mark(pts[i - 1], pts[i], v.s);
           }
+        }
+        onParkingSurface(w){
+          for(const b of this.bays){
+            if(Math.abs(w.x-b.p.x)>11||Math.abs(w.z-b.p.z)>11)continue;
+            const [x,f]=local(b.p,w);
+            if(!b.parallel && Math.abs(x)<=b.l+.16 && Math.abs(f)<=b.E+b.w/2+.36)return true;
+            if(x>=b.l-.36 && x<=b.l+b.d+.16 && Math.abs(f)<=b.w/2+.16)return true;
+          }
+          return false;
         }
         mark(a, b, s) {
           let seg = { a, b, s };
@@ -1582,7 +1601,7 @@
           for (let [a, b, v] of [
             [this.z0 - 3, this.z1 + 1, standard.width + D.cornerExtra],
             [this.s0, this.s1, standard.width + D.SExtra],
-            [this.bay1-12,this.bay1+14,D.apron],[this.bay2-16,this.bay2+17,D.apron],
+            [this.bay1-19,this.bay1+24,D.apron],[this.bay2-19,this.bay2+24,D.apron],
           ])
             w = mix(w, v, clamp(1 - Math.max(a - s, s - b) / 3, 0, 1));
           return w;
@@ -1928,7 +1947,7 @@
             [A, B, C, A, C, E].forEach(push);
             for (let k of [-1, 1]) {
               if (
-                (k === 1 && c.bays.some((v) => Math.abs(a.s - v.s) < v.w / 2 + 0.6)) ||
+                (k === 1 && c.bays.some((v) => Math.abs(a.s - v.s) < v.opening / 2 + 0.6)) ||
                 c.openLane(a,k) || c.isCross(a.s) ||
                 Math.abs(a.s - c.rail) < 1.6
               )
@@ -1992,15 +2011,43 @@
                 (k * D.track) / 2 + (e * D.strip) / 2,
               );
           for (let v of c.bays) {
-            let g = at(v.s, v.l + v.d / 2);
-            box(g, 0x596678, 0, -0.041, 0, v.d + 0.45, 0.08, v.w + 0.55);
-            let txt = label(g, "P", 0, 0.013, 0, 1, 1, "#2274c4");
-            txt.rotation.x = -Math.PI / 2;
-            for (let z of [-1, 1]) box(g, 0xdedcd0, 0, 0.07, z * (v.w / 2 + 0.25), v.d, 0.14, 0.15);
-            box(g, 0xdedcd0, v.d / 2 + K.bayCurbCenter, 0.07, 0, K.bayCurbWidth, 0.14, v.w + 0.5);
+            const g=group(stat,v.p.x,0,v.p.z);
+            g.rotation.y=-v.p.a;
+            const curb=(x,z,len,along)=>{
+              const n=Math.ceil(len/.85);
+              for(let i=0;i<n;i++){
+                const t=(i+.5)*len/n-len/2;
+                box(g,i%2?0xfdfbf3:0xd44433,x+(along?0:t),.067,z+(along?t:0),
+                  along?K.bayCurbWidth:len/n,.134,along?len/n:K.bayCurbWidth);
+              }
+            };
+            if(!v.parallel){
+              const end=v.E+v.w/2, edge=v.l+K.bayCurbCenter;
+              box(g,0x515c69,0,-.049,0,v.E+.5,.1,2*end+.46);
+              curb(-edge,0,2*end+.48,true);
+              curb(0,end+K.bayCurbCenter,v.E+.5,false);
+              for(const k of [-1,1])curb(edge,k*(v.w/2+v.E/2+.12),v.E-.25,true);
+              for(const k of [-1,1]){
+                box(g,0xffcf16,k*(v.l-.27),.024,-end+.54,.47,.012,.1);
+                box(g,0xffcf16,k*(v.l-.27),.024,end-.54,.47,.012,.1);
+              }
+              // Đánh số tại cửa vào.
+              const mark=label(g,"D"+(v.index+2),0,.036,-end+.78,1.35,.65,"#155477");
+              mark.rotation.x=-Math.PI/2;mark.rotation.z=Math.PI;
+              const post=group(g,-edge-.36,0,-end+.52);
+              box(post,0x5e6b73,0,.93,0,.072,1.86,.072);
+              label(post,"P",0,1.96,0,.83,.83,"#134b9e").rotation.y=-3*Math.PI/4;
+              box(g,0xffc122,-v.l+.4,.022,0,.75,.013,.1);
+            }
+            const base=group(g,v.l+v.d/2,0,0);
+            box(base,0x525f70,0,-.046,0,v.d+.46,.1,v.w+.48);
+            for(const k of [-1,1])curb(v.l+v.d/2+.1,k*(v.w/2+.25),v.d+.22,false);
+            curb(v.l+v.d+.25,0,v.w+.6,true);
+            const txt=label(base,"P",-.24,.018,0,.86,.86,"#2165aa");
+            txt.rotation.x=-Math.PI/2;if(!v.parallel)txt.rotation.z=Math.PI;
             // Tách vạch nhận tín hiệu khỏi danh sách vạch trắng bị trừ điểm.
             const yellow = new T.MeshBasicMaterial({color:0xffcf16});
-            const stripe=(x,z,dx,dz)=>box(g,yellow,x,.024,z,dx,.012,dz);
+            const stripe=(x,z,dx,dz)=>box(base,yellow,x,.024,z,dx,.012,dz);
             const edge=v.d/2-D.line/2;
             if(v.parallel){
               const x=edge-K.parkingGap;
@@ -2014,7 +2061,7 @@
                 stripe(-v.d/2-.62,k*(v.w/2-.08),.09,.36);
               }
               for(let z=-v.w/2+.35;z<v.w/2-.15;z+=.65)
-                box(g,0xfbf9e5,-v.d/2,.024,z,.082,.014,.36);
+                box(base,0xfbf9e5,-v.d/2,.024,z,.082,.014,.36);
               for(const k of [-1,1])
                 stripe((x+edge)/2,k*(v.w/2-.15),K.parkingGap,.075);
               for(let z=-v.w/2+.4;z<v.w/2-.25;z+=.42)
@@ -2024,9 +2071,10 @@
               stripe(x,0,.115,v.w-.22);
               for(const k of [-1,1])stripe(x,k*(v.w/2-.15),.42,.08);
             }
-            const marker=label(g,(v.parallel?"N":"D")+(v.index+2),-v.d/2-.65,.032,0,1.06,.55,"#155477");
-            marker.rotation.x=-Math.PI/2;marker.rotation.z=-Math.PI/2;
-            if(v.index===1)bar(v.zone[1], D.apron, 0.1, 0xffcd33);
+            if(v.parallel){
+              const marker=label(base,"N"+(v.index+2),-v.d/2-.65,.032,0,1.06,.55,"#155477");
+              marker.rotation.x=-Math.PI/2;marker.rotation.z=-Math.PI/2;
+            }
           }
           for (let s of [c.fast + D.speedLen / 2, c.fast + D.speedLen]) bar(s, D.road, 0.18, 0xffd23b);
           // Biển chỉ dẫn, cổng và mũi tên
@@ -2038,10 +2086,10 @@
                 K.tracks,
                 c.light - 6,
                 c.s0,
-                c.bay1 - 11,
+                c.bay1 - 20,
                 c.rail - 9,
                 c.fast,
-                c.bay2 - 15,
+                c.bay2 - 20,
                 c.stages[10].exit,
               ][i],
               g = at(s);
@@ -2098,7 +2146,7 @@
             b(0x435466,p.x,1.2,p.z+3.4,.08,2.4,.08);
             label(stat,"HẠNG "+route.category,p.x,2.5,p.z+3.4,2.5,.78,"#124a71").rotation.y=-Math.PI/2;
           }
-          for (let pos of [K.tracks - 4, c.s0 - 3, c.bay1 - 12, c.bay2 - 17]) {
+          for (let pos of [K.tracks - 4, c.s0 - 3, c.bay1 - 21, c.bay2 - 21]) {
             let g = at(pos, -c.width(pos) / 2 - 0.8);
             box(g, 0x354e61, 0, 1, 0, 0.06, 2, 0.06);
             label(g, "B", 0, 2, 0.05, 1, 1, "#175aab");
@@ -3501,7 +3549,7 @@
                 gap=Math.min(gap,progress-o.follow-o.s);
                 for(const b of c.bays){
                   if(b.index!==0)continue;
-                  const zone=b.parallel?22:18;
+                  const zone=b.parallel?29:27;
                   if(progress>=b.s-zone-7 && progress<=b.s+zone)
                     gap=Math.min(gap,b.s-zone-nose);
                 }
@@ -3525,8 +3573,8 @@
               }
               // Để trống vùng thao tác khi thí sinh đang lùi vào chuồng.
               for(const b of [c.bays[0],c.bays[1]]){
-                const [l,f]=local(b.p,me),zone=b.parallel?14:10;
-                if(l>-4 && l<b.l+b.d+2 && Math.abs(f)<zone && nose<b.s+f)
+                const [l,f]=local(b.entry,me),zone=b.parallel?26:25;
+                if(l>-4 && l<19 && Math.abs(f)<zone && nose<b.s+f)
                   gap=Math.min(gap,b.s-zone-nose);
               }
             }
@@ -3612,10 +3660,7 @@
             )
               return true;
             if (extra.some((p) => (w.x - p.x) ** 2 + (w.z - p.z) ** 2 < 2.31 ** 2)) return true;
-            return c.bays.some((b) => {
-              let [l, f] = local(b.p, w);
-              return l > 0 && l <= b.l + b.d + 0.14 && Math.abs(f) < b.w / 2 + 0.14;
-            });
+            return c.onParkingSurface(w);
           };
           for (let f of [0, D.base])
             for (let side of [-1, 1]) {
@@ -3635,7 +3680,7 @@
           this.l = r.l;
           this.line = this.out = this.track = false;
           this.patches = [];
-          let nearby = this.lines.filter((l) => Math.abs(l.s - r.s) < 6);
+          let nearby = this.lines.filter((l) => Math.abs(l.s - r.s) < 12);
           for (let k of [-1, 1])
             for (let f of [0, D.base]) {
               let p = point(v, (k * (f ? D.frontTrack : D.rearTrack)) / 2, f);
@@ -3656,9 +3701,7 @@
                     edge = c.width(a.s) / 2 + D.margin - D.curbWidth / 2;
                   if (
                     Math.abs(a.l) > edge &&
-                    !c.bays.some(
-                      (b) => a.l > 0 && a.l <= b.l + b.d + 0.16 && Math.abs(a.s - b.s) <= b.w / 2 + 0.16,
-                    )
+                    !c.onParkingSurface(w)
                   )
                     this.out = true;
                 }
@@ -3686,6 +3729,7 @@
           for(const bay of c.bays){
             const [lat,along]=local(bay.p,v);
             if(Math.abs(along)>9 || lat < -4 || lat > bay.l+bay.d+1)continue;
+            if(!bay.parallel && Math.abs(along)>bay.E+bay.w/2+.4)continue;
             const yaw=v.a-bay.p.a, end=bay.l+bay.d;
             if(Math.abs(along)>=nearest)continue;
             nearest=Math.abs(along);
@@ -3701,7 +3745,7 @@
             const aligned=parallel?Math.cos(yaw)>.95:Math.sin(yaw)<-.95;
             const atMark=aligned && gaps.every(d=>parallel?d>0 && d<=K.parkingGap+1e-7:d<=1e-7);
             const valid=inside && atMark && !this.line && !this.out && !this.wall;
-            if(valid)this.park=bay;
+            this.park=valid?bay:null;
             const tail=end-lat+Math.sin(yaw)*(D.car-D.base)/2-Math.abs(Math.cos(yaw))*D.width/2;
             this.parking={bay,gaps,inside,aligned,atMark,valid,tail,reverseGap:along+bay.w/2-K.rearMark};
           }
@@ -3763,8 +3807,8 @@
         begin() {
           if (this.state !== "idle") return;
           this.dangerAt =
-            (Math.random() < 0.5 ? this.c.crossings[1].exit + 15 : this.c.crossings[2].exit + 18) +
-            Math.random() * 3;
+            (Math.random()<.5 ? K.ramp+2*D.hill+D.flat+20 : this.c.crossings[2].exit+22) +
+            Math.random()*10;
           this.enter(0);
           if (K.checkSeatbelt) this.app.j.fault("seatbelt");
         }
@@ -3919,7 +3963,7 @@
                 return this.finish("Va chạm với tàu");
             }
           }
-          const q = world.approach;
+          const q = i===9 ? null : world.approach;
           if (q && x >= q.stop - 10 && x <= q.exit) {
             const d = q.stop - x,
               id = "cross" + q.index;
@@ -3941,13 +3985,17 @@
               if (q.dir && v.signal !== q.dir) this.once(id + "turn", () => j.fault("turning"));
             }
           }
-          const timingGate = { 3: K.tracks, 5: c.s0, 6: c.bay1 - 15, 9: c.bay2 - 19 }[i];
+          const timingGate = { 3: K.tracks, 5: c.s0, 6: c.bay1 - 20, 9: c.bay2 - 20 }[i];
           if (x >= timingGate) f.zoneStart ??= t;
           if (f.zoneStart != null && t - f.zoneStart > (i >= 6 ? K.parkTime : K.curveTime))
             this.once("slow", () => j.fault("slow"));
           if (i === 6 || i === 9) {
             const options=c.bays.filter(b=>b.parallel===(i===9));
-            if(v.gear===3 && options.some(b=>x>b.zone[0] && x<=b.zone[1]))f.ready=true;
+            if(v.gear===3 && options.some(b=>{
+              if(b.parallel)return x>b.zone[0] && x<=b.zone[1];
+              const [l,d]=local(b.p,v);
+              return Math.abs(l)<b.l && d<3.5 && d>-b.E-b.w/2;
+            }))f.ready=true;
             if(f.ready && v.gear===1 && v.v < -K.parkingReverse)f.back=true;
             const bay=options.find(b=>s.insideBay===b);
             if(f.back && bay && s.park===bay && !f.park)
@@ -4005,20 +4053,21 @@
                   ? "Bật đèn nguy hiểm V · Giữ phanh"
                   : "Giữ phanh · Chờ hết tín hiệu";
           if (i === 10 && f.crossed) return "Đã qua đích · Giữ <kbd>Space</kbd> để dừng hẳn";
-          const q = world.approach;
+          const q = i===9 ? null : world.approach;
           if (q && x >= q.stop - 17 && x < q.exit) {
             let route = ["Đi thẳng", "Đi thẳng", "Rẽ trái · Xi nhan Q", "Rẽ phải · Xi nhan E"][q.index];
-            let light = x > q.stop ? "" : world.red ? "Đỏ · Dừng" : world.color === 1 ? "Vàng · Dừng" : "Xanh";
+            let light = x > q.stop ? "" : world.red ? "Đỏ · Dừng" : world.color === 1 ? "Vàng · Dừng" : "Xanh · Đi tiếp";
             return "Ngã tư " + (q.index + 1) + "/4 · " + (light ? light + " · " : "") + route;
           }
           const turn = this.c.turns.find((u) => u.s - x >= -3 && u.s - x < 13);
           if (turn) return turn.dir === 1 ? "Rẽ phải · Xi nhan <kbd>E</kbd>" : "Rẽ trái · Xi nhan <kbd>Q</kbd>";
           if (!v.gear) return "Giữ <kbd>Space</kbd> và nhấn <kbd>↓</kbd> 3 lần để vào D";
           if (v.gear === 2) return "Giữ phanh · <kbd>↓</kbd> vào D hoặc <kbd>↑</kbd> vào R";
+          if (i===6 && f.park && v.gear===3 && s.l>3.5)return "Ra khỏi ô, rẽ phải về đường chính rồi rẽ phải đi tiếp";
           if ((i === 6 || i === 9) && f.park && v.gear === 1)
             return "Giữ phanh · Nhấn <kbd>↓</kbd> 2 lần để ra ô bằng D";
           if ((i === 6 || i === 9) && f.ready && !f.back && v.gear === 3)
-            return "Chọn ô trống · Dừng, giữ Space và nhấn ↑ 2 lần vào R";
+            return i===6?"Tiến để lấy góc · Giữ phanh và vào R khi sẵn sàng":"Qua ô trống · Giữ phanh rồi vào R";
           if (v.easy) {
             if ([1, 2, 7].includes(i) && !f.stop && gap >= 0 && gap < 8) {
               const distance = gap.toFixed(2) + " m";
@@ -4052,14 +4101,14 @@
           if (i === 5) return "Đi theo đường chữ S";
           if ((i === 6 || i === 9) && !f.park && s.park && f.back)
             return "Xe đã nằm trong ô · Giữ <kbd>Space</kbd> để xác nhận";
-          if (i === 6 && x < this.c.bay1 - 14) return "Theo mũi tên tới khu ghép dọc";
+          if (i === 6 && x < this.c.bay1 - 21) return "Theo mũi tên tới khu ghép dọc";
           if (i === 6 || i === 9)
             return f.park
               ? "Đã ghép xe · Ra khỏi ô và đi tiếp"
               : !f.ready
-                ? i === 9 && x < this.c.bay2 - 14
+                ? i === 9 && x < this.c.bay2 - 21
                   ? "Theo mũi tên tới khu ghép ngang"
-                  : "Tiến qua một ô trống bên phải"
+                  : i===6?"Rẽ phải vào nhánh D trống · Chuồng lùi ở bên trái":"Tiến qua một ô trống bên phải"
                 : i === 6
                   ? "Lùi cả hai bánh sau tới vạch vàng rồi phanh"
                   : "Đưa hai bánh phải sát vạch trắng, cách tối đa 25 cm";
@@ -4188,7 +4237,7 @@
             );
           }
           if (m === 2) {
-            c.position.copy(pose(0, 13, rev ? -0.57 : 1.2));
+            c.position.copy(pose(0, this.parkingView?19:13, rev ? -0.57 : 1.2));
             c.up.set(Math.sin(v.a), 0, -Math.cos(v.a));
             c.lookAt(pose(0, 0, rev ? -0.57 : 1.2));
           }
@@ -4299,9 +4348,13 @@
             g.stroke();
           }
           for (let bay of c.bays) {
-            let [x, y] = XY(bay.p);
-            g.fillStyle = "#688396";
-            g.fillRect(x - bay.w / 2, y, bay.w, bay.d + 3);
+            g.save();
+            g.translate(...XY(bay.p));
+            g.rotate(bay.p.a);
+            g.fillStyle="#8096ab";
+            if(!bay.parallel)g.fillRect(-bay.E-bay.w/2,-bay.l,2*bay.E+bay.w,2*bay.l);
+            g.fillRect(-bay.w/2,bay.parallel?0:bay.l,bay.w,bay.d+(bay.parallel?bay.l:0));
+            g.restore();
           }
           for (let [w, color, end] of [
             [5, "#41556c", Infinity],
@@ -4422,7 +4475,7 @@
           $("practice").hidden = idle || !free;
           $("scorebox").hidden = idle || free;
           put("num", free ? "M · Chọn" : pad(i + 1) + " / 11");
-          const junction = this.app.world.approach;
+          const junction = i===9 ? null : this.app.world.approach;
           put(
             "step",
             junction ? "Ngã tư · Lượt " + (junction.index + 1) + " / 4" : "Bài " + pad(i + 1) + "  /  11",
@@ -4452,13 +4505,15 @@
                 : rig.views[rig.mode],
           );
           $("score").style.color = j.score >= K.pass ? "var(--m)" : "#ff8777";
-          let target = this.app.world.approach?.stop ?? e.st.stop ?? e.st.exit;
+          let target = junction?.stop ?? e.st.stop ?? e.st.exit;
           if (target <= s.front) target = junction?.exit ?? e.st.exit;
           put("dist", free ? "" : Math.max(0, target - s.front).toFixed(1) + " m");
           // Khoảng hở đo từ cản trước, độc lập với lựa chọn camera hoặc chế độ.
           let gap = Infinity;
           const nose = point(v, 0, (D.car + D.base) / 2);
           for (const mark of e.c.stopMarks) {
+            const crossing=e.c.crossings.find(q=>q.stop===mark);
+            if(crossing && (i===9 || this.app.world.signal(crossing.index)===2 || s.front>mark || Math.abs(s.front-mark)>10))continue;
             const p = e.c.at(mark),
               [l, f] = local(p, nose);
             if (Math.cos(v.a - p.a) > 0.8 && Math.abs(l) < D.road / 2 && f >= -8 && f < 0.85) gap = -f;
@@ -5110,6 +5165,7 @@
             this.ex.state === "idle" && this.spawnIndex === 0 ? 1 : 0,
             Math.min(0.1, (now - (this.prevCam ?? now)) / 1000) * 1.6,
           );
+          this.rig.parkingView=this.course.bays.some(b=>Math.hypot(this.v.x-b.entry.x,this.v.z-b.entry.z)<18);
           this.rig.update(this.v, this.input.held, Math.min(0.1, (now - (this.prevCam ?? now)) / 1000));
           this.prevCam = now;
           if (this.free) this.world.guideMarks.forEach((g) => (g.visible = false));
