@@ -920,14 +920,114 @@
       #trafficCount{display:block;font-size:12px;color:#d0deef;margin:9px 4px 1px}
       #parkInfo:not([hidden]) + #assistBar{top:481px;padding:5px 10px}
       #parkInfo:not([hidden]) + #assistBar #trafficCount{display:none}
+      #parkInfo:not([hidden]) + #assistBar #phoneBtn{display:none}
+      #phoneBtn{width:100%;height:31px;margin-top:8px;background:#234360;font-weight:bold;color:#fff}
+      #pair,#mobile{color:white;background:#0c2034;border:1px solid #39516a;border-radius:20px;padding:22px;width:min(400px,94vw);text-align:center}
+      #pair::backdrop{background:#061222c9}
+      #pair button,#mobile button{width:100%;font-weight:bold}
+      #pair a,#mobile a{color:#94d7ff}
+      #pair p,#mobile p{line-height:1.5;color:#c1d2e3}
+      #pin{font-size:32px;letter-spacing:6px;color:var(--y);font-weight:bold}
+      #qr{width:200px;margin:14px auto;background:white;padding:12px}
+      #qr:empty{display:none}
+      #remoteRoot{position:fixed;inset:0;background:radial-gradient(ellipse at 30% 60%,#193750,#07131f 72%);display:grid;place-items:center;overflow:auto}
+      #mobile{margin:auto}
+      #codeInput{padding:10px;width:100%;text-align:center;font:bold 26px monospace;letter-spacing:5px;border-radius:10px;border:none;margin:10px 0}
+      #mobile button,.hot{background:var(--y)!important;color:#102338!important}
+      body.paired :is(#head,#assistBar,#choose,nav,#keys,#hint,#vision,#modal button,#closeMap,#practice){display:none!important}
+      body.paired :is(#ui button,#gear,#mapbox,#notice,.mirror,#steerbar){pointer-events:none!important}
+      #unlink{position:fixed;left:12px;top:9px;width:auto;height:34px;padding:0 12px;background:#12293e;color:#8ff2d0;font-weight:bold;z-index:100}
+      #controls{width:100%;height:100dvh;display:grid;grid-template-rows:12% 1fr 14%;gap:5px;padding:8px 12px 14px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}
+      #controls button,#controls select{font:bold clamp(12px,2.1vw,17px) Arial;color:#eef6ff;background:#193248;border:1px solid #42617a;border-radius:12px;width:100%;height:100%;padding:3px;min-width:0;min-height:0;touch-action:none}
+      #controls .live,#controls button:active{color:#0b2337;background:#8aefd4;border-color:white}
+      .phrow{display:flex;gap:6px;min-height:0;align-items:center;justify-content:center}
+      .phrow>*{flex:1}
+      #speedText{white-space:nowrap;color:#89f2d6;font-weight:bold;text-align:center}
+      #phMain{display:grid;grid-template-columns:43fr 20fr 37fr;gap:9px;min-height:0}
+      .phCol{display:grid;gap:6px;grid-auto-rows:1fr;min-height:0;min-width:0}
+      #rimBox{min-width:0;min-height:0;position:relative}
+      #rim{width:100%;height:100%;touch-action:none;display:block;stroke:none;filter:drop-shadow(0 6px 5px #0006)}
+      #wheelNumber{pointer-events:none;position:absolute;inset:0;display:grid;place-items:center;font:bold clamp(15px,3vw,23px) Arial}
+      #controls #pedals{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;min-height:0;grid-row:span 3}
+      #controls #pedals button{background:repeating-linear-gradient(135deg,#ffffff07 0 5px,transparent 5px 11px),#17453e;color:#9fffe1;border-color:#46a98c}
+      #controls #pedals [data-hold=Space]{background-color:#592837;color:#ffd1cc;border-color:#cc6972}
+      #controls #pedals .live{background:#ffda43;color:#15283e}
+      #phMenu{position:fixed;inset:0;padding:12px 4vw;background:#0b1d30;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(42px,1fr);gap:8px;overflow:auto;touch-action:pan-y}
+      #controls #phMenu button,#controls #phMenu select{font-size:14px;touch-action:manipulation}
+      @media(orientation:portrait){
+        #controls{grid-template-rows:55px 1fr 62px;padding:8px;gap:8px}
+        #phMain{grid-template-columns:1fr 1.65fr;grid-template-rows:55% 1fr}
+        #rimBox{grid-column:span 2}
+        #phMenu{grid-template-columns:repeat(2,1fr)}
+        #controls button{font-size:12px}
+      }
     </style>
   </head>
   <body>
+    <script>
+      if(!location.search && /Android|iPhone|iPad/i.test(navigator.userAgent))location.replace("?remote"+location.hash);
+    </script>
     <dialog id="garage" aria-labelledby="garageTitle">
       <div class="row"><h2 id="garageTitle">Chọn xe tập lái</h2><button id="closeGarage" aria-label="Đóng">✕</button></div>
       <p>Chọn một mẫu để đổi xe. Kích thước dài × rộng dưới đây là số liệu mô phỏng.</p>
       <div id="fleet"></div>
     </dialog>
+    <button id="unlink" hidden>Điện thoại đã kết nối · Ngắt</button>
+    <dialog id="pair">
+      <h2>Vô lăng điện thoại</h2>
+      <p id="pairMsg">Đang tạo mã ghép nối…</p>
+      <div id="qr"></div><div id="pin"></div>
+      <p>Mở <a id="remoteUrl" target="_blank" rel="noopener">trang điều khiển</a> trên điện thoại rồi nhập mã, hoặc quét QR bằng camera. Nên dùng cùng Wi-Fi.</p>
+      <button id="cancelPair">Hủy ghép nối</button>
+    </dialog>
+    <div id="remoteRoot" hidden>
+      <form id="mobile">
+        <small>SA HÌNH 3D</small><h2>Vô lăng điện thoại</h2>
+        <p id="connection">Trên máy tính, chọn “Dùng điện thoại” ở dưới bản đồ.</p>
+        <input id="codeInput" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" placeholder="Mã 8 số" required aria-label="Mã ghép nối">
+        <button id="connectBtn">Kết nối</button>
+        <p><a href="?drive">Mở sân lái trên thiết bị này</a></p>
+      </form>
+      <div id="controls" hidden>
+        <div class="phrow">
+          <button data-act="KeyQ">◀ Trái</button><button data-act="KeyV">△</button>
+          <span id="speedText">P · 0 km/h</span>
+          <button data-act="KeyE">Phải ▶</button><button id="more">☰ Menu</button>
+        </div>
+        <div id="phMain">
+          <div id="rimBox">
+            <svg id="rim" viewBox="0 0 300 300">
+              <circle cx="150" cy="150" r="130" fill="#09131f" stroke="#71869a" stroke-width="34"/>
+              <circle cx="150" cy="150" r="130" fill="#132439" stroke="#0a111b" stroke-width="29"/>
+              <circle cx="150" cy="150" r="129" fill="none" stroke="#43576b" stroke-width="2" stroke-dasharray="3 6"/>
+              <path d="M25 115 L150 140 275 115 270 151 190 174 168 277 132 277 110 174 30 151Z" fill="#8399aa"/>
+              <path d="M25 121 L150 142 275 121 270 141 177 166 158 275 142 275 123 166 30 141Z" fill="#172839"/>
+              <circle cx="150" cy="150" r="54" fill="#081624" stroke="#43576b" stroke-width="3"/>
+              <rect x="140" y="4" width="20" height="32" rx="5" fill="#ffda43"/>
+            </svg>
+            <span id="wheelNumber">0°</span>
+          </div>
+          <div class="phCol">
+            <button id="ignition" data-act="Enter" class="hot">Bắt đầu</button>
+            <button data-act="KeyX">Trả thẳng</button>
+            <button data-hold="ArrowLeft">← Nhìn</button><button data-hold="ArrowRight">Nhìn →</button>
+          </div>
+          <div class="phCol">
+            <div class="phrow" id="transmission"><button data-act="P">P</button><button data-act="R">R</button><button data-act="N">N</button><button data-act="D">D</button></div>
+            <div id="pedals"><button data-hold="Space">PHANH</button><button data-hold="gas">GA</button></div>
+          </div>
+        </div>
+        <div class="phrow"><button data-act="KeyC">Góc nhìn</button><button data-act="KeyG">Gương</button><button data-act="KeyP">Tạm dừng</button><button data-hold="ShiftLeft">Rà phanh</button></div>
+        <div id="phMenu" hidden>
+          <button id="backPad" class="hot">Về vô lăng</button>
+          <button id="fullPad">Toàn màn hình</button><button id="quitPad">Ngắt kết nối</button>
+          <button data-act="KeyT"></button><button data-act="KeyY"></button><select id="phCar" aria-label="Chọn xe"></select>
+          <button data-act="KeyB"></button><button data-act="KeyL"></button><button data-act="AudioToggle"></button>
+          <button data-act="KeyM">Bản đồ</button><select id="phStage" aria-label="Chọn bài tập"></select><button data-act="KeyR">Tập lại</button>
+          <button data-act="F2">Về màn hình đầu</button><button data-act="KeyP">Tạm dừng</button><button data-act="KeyX">Trả thẳng</button>
+        </div>
+      </div>
+    </div>
     <div id="ui">
       <section id="head">
         <div class="logo">
@@ -1042,7 +1142,7 @@
             <button id="busyYard" aria-pressed="true">Sân nhiều xe</button>
           </div>
         </div>
-        <button id="autoReturn" title="L · Tự trả lái khi xe lăn bánh. X · Trả thẳng ngay"><span>Tự trả lái</span><span id="returnStatus"></span></button><span id="trafficCount"></span></section>
+        <button id="autoReturn" title="L · Tự trả lái khi xe lăn bánh. X · Trả thẳng ngay"><span>Tự trả lái</span><span id="returnStatus"></span></button><span id="trafficCount"></span><button id="phoneBtn">Dùng điện thoại</button></section>
       <div id="align" hidden>
         <div id="gap"></div>
         <div id="trackbar"><i id="cursor"></i></div>
@@ -2358,6 +2458,7 @@
           this.pointers = new Map();
           this.held = {};
           window.addEventListener("keydown", (e) => {
+            if($("pair").open)return;
             if($("garage").open){
               if(e.code==="KeyJ"&&!e.repeat)$("garage").close();
               return;
@@ -3234,7 +3335,10 @@
             else if(!K.autoReturn)rate=0;
             else rate *= clamp((this.speed - 0.12) / cfg.selfCenterSpeed, 0, 1) ** 1.6;
           } else if (this.speed < 1) rate = Math.min(rate, cfg.parkingSteer);
-          this.steer = move(
+          if(Number.isFinite(h.wheel)){
+            this.centering=false;
+            this.steer=K.steer*h.wheel/540;
+          }else this.steer = move(
             this.steer,
             (axis * K.steer) / (1 + (this.speed / 45) ** 2),
             dt * rate * (this.on ? 1 : 0.64),
@@ -3291,7 +3395,7 @@
             pivot.rotation.y = j < 0 ? -this.steer * rad : 0;
             wheel.rotation.x = this.spin;
           }
-          this.steering.rotation.z = -this.steer * rad * 14;
+          this.steering.rotation.z = -this.steer * rad * (540/K.steer);
           this.blink = (t * K.blink) % 1 < 0.5;
           for (let { k, lamp } of this.lights)
             lamp.material.color.set((this.hazard || this.signal === k) && this.blink ? 0xffae00 : 0x9a4116);
@@ -4593,7 +4697,7 @@
           );
           $("toggleMirrors").classList.toggle("selected", this.app.mirrors.enabled);
           $("toggleKeys").classList.toggle("selected", !$("keys").hidden);
-          $("notice").classList.toggle("start", idle || (!v.on && !v.starting && !e.done));
+          $("notice").classList.toggle("start", !this.app.phoneInput && (idle || (!v.on && !v.starting && !e.done)));
           $("notice").tabIndex = $("notice").classList.contains("start") ? 0 : -1;
           $("notice").setAttribute("role", $("notice").tabIndex === 0 ? "button" : "status");
           $("steerpin").style.left = 50 + (48 * v.steer) / K.steer + "%";
@@ -4681,8 +4785,16 @@
             }
             if(accepted && free)str="Đỗ đúng vị trí · Không tính điểm";
           }
+          if(this.app.phoneInput){
+            if(idle)str=(free?"Lái tự do":"Thi sa hình")+" · Nhấn Bắt đầu trên điện thoại";
+            else if(v.on && !v.gear && !e.done && !e.emergency)str="Giữ Phanh rồi chạm D để đi tiếp";
+            else if(v.on && v.gear===2 && !e.done && !e.emergency)str="Giữ Phanh rồi chọn D hoặc R";
+            else if(free && str.includes("km/h")===false && str.includes("<kbd>W</kbd>"))str="Giữ Ga để tiến · Kéo vô lăng để đánh lái";
+            else if(free && str.includes("<kbd>S</kbd>"))str="Số R · Giữ Ga để lùi, Phanh để dừng";
+            str=str.replaceAll("nhấn ↑ 2 lần vào R","chọn R").replaceAll("Nhấn <kbd>↓</kbd> 2 lần để ra ô bằng D","Chọn D để ra ô").replaceAll("xi nhan trái <kbd>Q</kbd>","xi nhan trái").replaceAll("Xi nhan Q","Xi nhan trái").replaceAll("Xi nhan E","Xi nhan phải").replaceAll("nguy hiểm V","nguy hiểm △").replaceAll("<kbd>W</kbd>","<kbd>Ga</kbd>");
+          }
           if (this.last !== str) {
-            $("sub").innerHTML = str;
+            $("sub").innerHTML = this.app.phoneInput ? str.replaceAll("Space","Phanh").replaceAll("Enter","Bắt đầu").replaceAll("Shift","Rà phanh").replaceAll("↓ 2 lần","chọn D").replaceAll("↑ 2 lần","chọn R") : str;
             this.last = str;
           }
           if (t > this.app.alertUntil) $("toast").hidden = true;
@@ -4963,7 +5075,7 @@
           $("modal").hidden = $("toast").hidden = true;
         }
         alert(msg) {
-          $("toast").textContent = msg;
+          $("toast").textContent = this.phoneInput?msg.replaceAll("Space","Phanh"):msg;
           $("toast").hidden = false;
           this.alertUntil = this.t + 2.6;
           this.audio.tone(335, 0.32, 0.11, "square");
@@ -4979,11 +5091,14 @@
             window.speechSynthesis?.resume();
           }
         }
+        get drivingInput(){
+          return this.phoneInput ? {...this.input.held,...this.phoneInput} : this.input.held;
+        }
         selectGear(i) {
           if (this.paused || this.mapOpen || this.ex.done) return;
           const v = this.v;
           while (v.gear !== i) {
-            const error = v.shift(Math.sign(i - v.gear), this.input.held);
+            const error = v.shift(Math.sign(i - v.gear), this.drivingInput);
             if (error) {
               this.alert(error);
               break;
@@ -5076,7 +5191,7 @@
           this.world.update(this.t, this.s.front);
           let v = this.v,
             old = { x: v.x, z: v.z, a: v.a };
-          v.tick(K.dt, this.input.held, this.free || (this.ex.i === 8 && this.s.front >= this.course.fast));
+          v.tick(K.dt, this.drivingInput, this.free || (this.ex.i === 8 && this.s.front >= this.course.fast));
           if(this.multi && this.ex.state!=="idle"){
             const hit=this.traffic.hits(v);
             if(hit){
@@ -5150,6 +5265,7 @@
           }
         }
         frame(now) {
+          this.checkPad?.();
           this.acc += Math.min(0.25, (now - this.last) / 1000);
           this.last = now;
           while (this.acc >= K.dt) {
@@ -5166,7 +5282,7 @@
             Math.min(0.1, (now - (this.prevCam ?? now)) / 1000) * 1.6,
           );
           this.rig.parkingView=this.course.bays.some(b=>Math.hypot(this.v.x-b.entry.x,this.v.z-b.entry.z)<18);
-          this.rig.update(this.v, this.input.held, Math.min(0.1, (now - (this.prevCam ?? now)) / 1000));
+          this.rig.update(this.v, this.drivingInput, Math.min(0.1, (now - (this.prevCam ?? now)) / 1000));
           this.prevCam = now;
           if (this.free) this.world.guideMarks.forEach((g) => (g.visible = false));
           else this.world.arrows(this.s.front);
@@ -5181,10 +5297,246 @@
           requestAnimationFrame((t) => this.frame(t));
         }
       }
+      const phoneMode=location.search.includes("remote");
+      const remoteBase="https://ngpcanhh.github.io/sa_hinh_3d/?remote";
+      const actionKeys=["Enter","KeyQ","KeyE","KeyV","KeyC","KeyP","KeyG","KeyM","KeyX","KeyR","KeyL","KeyB","KeyT","KeyY","AudioToggle","F2"];
+      const peerLoader=()=>{
+        if(window.Peer)return Promise.resolve();
+        return loadLibrary("https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js");
+      };
+      function loadLibrary(url){
+        return new Promise((resolve,reject)=>{
+          const script=document.createElement("script");
+          script.src=url;script.onload=resolve;script.onerror=reject;document.head.append(script);
+        });
+      }
+      const prefix="sh3d-pad-";
+      function setupHost(game){
+        let peer,link,last,timeout,generation=0;
+        const modal=$("pair");
+        $("remoteUrl").href=remoteBase;
+        function drop(){
+          generation++;clearTimeout(timeout);
+          const wasLinked=!!link;
+          link=null;
+          if(peer){const old=peer;peer=null;old.destroy()}
+          game.phoneInput=null;game.hud.last=null;
+          game.input.clear();
+          document.body.classList.remove("paired");
+          $("unlink").hidden=true;
+          if(wasLinked && !game.paused && !game.ex.done && game.ex.state!=="idle"){
+            if(game.mapOpen)game.key("KeyM");
+            game.pause();
+          }
+        }
+        $("unlink").onclick=drop;
+        $("cancelPair").onclick=()=>modal.close();
+        modal.onclose=()=>{if(!link)drop()};
+        $("phoneBtn").onclick=async()=>{
+          if(game.mapOpen||game.paused||game.ex.done)return;
+          game.audio.init();
+          if(game.ex.state!=="idle")game.pause();
+          drop();
+          const id=generation;
+          const pin=String(crypto.getRandomValues(new Uint32Array(1))[0]%100000000).padStart(8,"0");
+          $("pin").textContent="";$("qr").replaceChildren();
+          $("pairMsg").textContent="Đang tạo mã kết nối…";
+          modal.showModal();
+          const fail=()=>{
+            if(id!==generation||link)return;
+            drop();$("pin").textContent="";$("qr").replaceChildren();
+            $("pairMsg").textContent="Không tạo được kết nối. Đóng cửa sổ rồi thử lại trên mạng có Internet.";
+          };
+          timeout=setTimeout(fail,18000);
+          try{
+            await peerLoader();if(id!==generation)return;
+            peer=new Peer(prefix+pin,{debug:0});
+            peer.on("error",fail);
+            peer.on("open",async()=>{
+              if(id!==generation)return;
+              clearTimeout(timeout);
+              $("pin").textContent=pin;
+              $("pairMsg").textContent="Quét mã để lái xe · Mã có hiệu lực 3 phút";
+              timeout=setTimeout(fail,180000);
+              try{
+                if(!window.QRCode)await loadLibrary("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js");
+                if(id===generation)new QRCode($("qr"),{text:remoteBase+"#"+pin,width:176,height:176,correctLevel:QRCode.CorrectLevel.M});
+              }catch{$("pairMsg").textContent="Nhập mã dưới đây trên điện thoại."}
+            });
+            peer.on("connection",c=>{
+              c.on("open",()=>{
+                if(id!==generation||link){c.close();return}
+                link=c;last=performance.now();clearTimeout(timeout);
+                game.input.clear();game.phoneInput={};game.hud.last=null;
+                modal.close();document.body.classList.add("paired");$("unlink").hidden=false;
+                report();
+              });
+              c.on("data",m=>{
+                if(c!==link||!m||m.kind!=="pad")return;
+                last=performance.now();
+                if(m.leave){drop();return}
+                game.phoneInput={
+                  Space:m.brake===true,ShiftLeft:m.slow===true,
+                  ArrowLeft:m.left===true,ArrowRight:m.right===true,
+                  KeyW:m.gas===true,KeyS:m.gas===true,
+                  wheel:Number.isFinite(m.angle)?clamp(m.angle,-540,540):null
+                };
+                const k=m.action;
+                if(actionKeys.includes(k))game.key(k);
+                else if(["P","R","N","D"].includes(k))game.selectGear("PRND".indexOf(k));
+                else if(k==="car"&&Number.isInteger(m.index)&&fleet[m.index]&&game.ex.state==="idle"&&!game.paused&&!game.mapOpen)game.changeCar(fleet[m.index]);
+                else if(k==="stage"&&game.free&&Number.isInteger(m.index)&&names[m.index]&&!game.paused)game.jump(m.index);
+                if(k)report();
+              });
+              c.on("close",()=>{if(link===c)drop()});
+              c.on("error",()=>{if(link===c)drop()});
+            });
+          }catch{fail()}
+        };
+        function report(){
+          if(!link?.open)return;
+          const v=game.v;
+          link.send({kind:"car",gear:v.gear,km:Math.round(v.speed),angle:Math.round(v.steer/K.steer*540),
+            free:game.free,multi:game.multi,easy:v.easy,auto:K.autoReturn,sound:game.audio.enabled,
+            signal:v.signal,hazard:v.hazard,paused:game.paused,done:game.ex.done,map:game.mapOpen,
+            idle:game.ex.state==="idle",on:v.on||!!v.starting,model:model.id,stage:game.spawnIndex});
+        }
+        setInterval(()=>{if(link)report()},100);
+        game.checkPad=()=>{if(link && performance.now()-last>1300)drop()};
+        setInterval(game.checkPad,200);
+      }
+      function setupPhone(){
+        $("ui").hidden=true;$("remoteRoot").hidden=false;
+        document.title="Vô lăng · Sa hình 3D";
+        const menu=$("phMenu"),rim=$("rim"),held=new Map();
+        let link,peer,timeout,last=0,angle=0,finger=null,prev=0,session=0,current={},syncAfter=0;
+        const showAngle=()=>{
+          rim.style.transform="rotate("+angle+"deg)";
+          $("wheelNumber").textContent=Math.round(angle)+"°";
+        };
+        const send=(action,index)=>{
+          if(!link?.open)return;
+          const keys=[...held.values()];
+          link.send({kind:"pad",action,index,brake:keys.includes("Space"),gas:keys.includes("gas"),
+            left:keys.includes("ArrowLeft"),right:keys.includes("ArrowRight"),slow:keys.includes("ShiftLeft"),
+            angle:finger===null?null:angle});
+        };
+        function release(){
+          held.clear();finger=null;
+          document.querySelectorAll("[data-hold]").forEach(b=>b.classList.remove("live"));send();
+        }
+        function quit(msg){
+          session++;clearTimeout(timeout);
+          if(link?.open)link.send({kind:"pad",leave:true});
+          link=null;release();
+          if(peer){const old=peer;peer=null;old.destroy()}
+          $("controls").hidden=true;menu.hidden=true;$("mobile").hidden=false;$("connectBtn").disabled=false;
+          $("connection").textContent=msg;
+        }
+        function update(s){
+          current=s;last=performance.now();
+          $("speedText").textContent="PRND"[s.gear]+" · "+s.km+" km/h";
+          if(finger===null && last>syncAfter){angle=s.angle;showAngle()}
+          const labels={KeyP:s.paused?"Tiếp tục":"Tạm dừng",KeyT:s.free?"Lái tự do":"Thi sa hình",KeyY:s.multi?"Sân nhiều xe":"Lái một mình",
+            KeyB:s.easy?"Ga êm":"Ga trực tiếp",KeyL:"Tự trả lái "+(s.auto?"bật":"tắt"),AudioToggle:s.sound?"Âm thanh bật":"Âm thanh tắt",
+            KeyM:s.map?"Đóng bản đồ":"Bản đồ",Enter:s.done?"Thi lại":s.map?"Đóng bản đồ":s.paused?"Tiếp tục":s.on?"Đang lái":"Bắt đầu"};
+          document.querySelectorAll("[data-act]").forEach(b=>{
+            const k=b.dataset.act;
+            if(labels[k]&&b.textContent!==labels[k])b.textContent=labels[k];
+            b.classList.toggle("live",k==="PRND"[s.gear] || k==="KeyV"&&s.hazard || k==="KeyQ"&&s.signal<0 || k==="KeyE"&&s.signal>0);
+            b.disabled=["KeyY","KeyT","KeyB"].includes(k)&&!s.idle || k==="KeyR"&&!s.free;
+          });
+          $("phCar").disabled=!s.idle;$("phStage").disabled=!s.free;
+          if(document.activeElement!==$("phCar"))$("phCar").value=s.model;
+          if(document.activeElement!==$("phStage"))$("phStage").value=s.stage;
+        }
+        $("mobile").onsubmit=async e=>{
+          e.preventDefault();const code=$("codeInput").value.trim();
+          if(!/^\d{8}$/.test(code))return;
+          const id=++session;
+          $("connectBtn").disabled=true;$("connection").textContent="Đang kết nối với máy tính…";
+          const fail=()=>{if(session===id)quit("Mất kết nối. Mở lại Dùng điện thoại trên máy tính và nhập mã mới.")};
+          timeout=setTimeout(fail,20000);
+          try{
+            await peerLoader();if(session!==id)return;
+            peer=new Peer({debug:0});
+            peer.on("error",()=>{if(!link?.open)fail()});
+            peer.on("open",()=>{
+              if(session!==id||link)return;
+              const c=peer.connect(prefix+code,{reliable:true,serialization:"json"});
+              c.on("open",()=>{
+                if(session!==id)return;
+                link=c;clearTimeout(timeout);last=performance.now();
+                $("mobile").hidden=true;$("controls").hidden=false;send();
+                navigator.wakeLock?.request("screen").catch(()=>{});
+              });
+              c.on("data",s=>{if(link===c && s?.kind==="car")update(s)});
+              c.on("error",fail);c.on("close",fail);
+            });
+          }catch{fail()}
+        };
+        setInterval(()=>{if(link?.open){if(performance.now()-last>4000)quit("Mất liên lạc. Hãy ghép lại bằng mã mới.");else send()}},65);
+        function direction(e){
+          const r=rim.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+          return Math.hypot(x,y)<18?null:Math.atan2(y,x)/rad;
+        }
+        $("rimBox").onpointerdown=e=>{
+          if(finger!==null)return;
+          finger=e.pointerId;prev=direction(e);e.currentTarget.setPointerCapture(finger);send();
+        };
+        $("rimBox").onpointermove=e=>{
+          if(e.pointerId!==finger)return;
+          const q=direction(e);
+          if(q!==null&&prev!==null){
+            angle=clamp(angle+((q-prev+540)%360-180),-540,540);
+            showAngle();
+          }
+          prev=q;
+        };
+        $("rimBox").onlostpointercapture=e=>{
+          if(finger===e.pointerId){send();finger=null;syncAfter=performance.now()+130;send()}
+        };
+        for(const b of document.querySelectorAll("[data-hold]")){
+          b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held.set(e.pointerId,b.dataset.hold);b.classList.add("live");send()};
+          b.onlostpointercapture=b.onpointercancel=b.onpointerup=e=>{held.delete(e.pointerId);b.classList.toggle("live",[...held.values()].includes(b.dataset.hold));send()};
+        }
+        for(const b of document.querySelectorAll("[data-act]")){
+          const trigger=()=>{
+          let k=b.dataset.act;
+          if(k==="Enter")k=current.done?"F2":current.map?"KeyM":current.paused?"KeyP":k;
+          if(k==="KeyX")finger=null;
+          send(k);
+          if(["KeyM","KeyR","F2","KeyP"].includes(k))menu.hidden=true;
+          };
+          let touched=-Infinity;
+          b.onpointerdown=e=>{
+            if(e.pointerType!=="touch"||b.disabled)return;
+            touched=performance.now();trigger();
+          };
+          b.onclick=()=>{if(performance.now()-touched>650)trigger()};
+        }
+        for(const [i,m] of fleet.entries())$("phCar").add(new Option(m.name,i));
+        names.forEach((n,i)=>$("phStage").add(new Option((i+1)+". "+n,i)));
+        $("phCar").onchange=e=>send("car",Number(e.target.value));
+        $("phStage").onchange=e=>{send("stage",Number(e.target.value));menu.hidden=true};
+        $("more").onclick=()=>{release();menu.hidden=false};
+        $("backPad").onclick=()=>menu.hidden=true;
+        $("fullPad").onclick=async()=>{try{await document.documentElement.requestFullscreen();await screen.orientation.lock("landscape")}catch{}menu.hidden=true};
+        $("quitPad").onclick=()=>quit("Đã ngắt kết nối.");
+        $("controls").oncontextmenu=e=>e.preventDefault();
+        window.addEventListener("pagehide",()=>quit("Đã rời bộ điều khiển."));
+        document.addEventListener("visibilitychange",()=>{if(document.hidden&&link)quit("Điện thoại đã ẩn trang. Hãy ghép lại bằng mã mới.")});
+        if(/^#\d{8}$/.test(location.hash)){
+          $("codeInput").value=location.hash.slice(1);
+          history.replaceState(null,"",location.pathname+location.search);
+          $("mobile").requestSubmit();
+        }
+      }
       let app;
-      try {
+      if(phoneMode)setupPhone();
+      else try {
         if (!T) throw Error("Cần kết nối Internet để tải Three.js r128. Hãy kết nối và tải lại trang.");
-        app = new Main();
+        app = new Main();setupHost(app);
       } catch (err) {
         $("toast").hidden = false;
         $("toast").textContent = err.message;
