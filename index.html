@@ -954,6 +954,12 @@
       #rimBox{min-width:0;min-height:0;position:relative}
       #rim{width:100%;height:100%;touch-action:none;display:block;stroke:none;filter:drop-shadow(0 6px 5px #0006)}
       #wheelNumber{pointer-events:none;position:absolute;inset:0;display:grid;place-items:center;font:bold clamp(15px,3vw,23px) Arial}
+      #transmission{position:relative;display:grid;grid-template-columns:repeat(4,1fr);background:#091e30;border:1px solid #42617a;border-radius:14px;touch-action:none;cursor:grab;min-height:0}
+      #transmission i{position:absolute;inset:3px auto 3px 3px;width:calc(25% - 6px);border-radius:10px;background:#8aefd4;box-shadow:0 2px 6px #0006;transition:left .12s}
+      #transmission.dragging i{transition:none;background:#ffda43}
+      #transmission b{position:relative;display:grid;place-items:center;color:#bfd4e7;font:bold clamp(15px,2.6vw,21px) Arial}
+      #transmission b.on{color:#082639}
+      #transmission b.on:after{content:"";position:absolute;bottom:13%;width:34%;height:2px;background:#123c4e88;border-radius:2px}
       #controls #pedals{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;min-height:0;grid-row:span 3}
       #controls #pedals button{background:repeating-linear-gradient(135deg,#ffffff07 0 5px,transparent 5px 11px),#17453e;color:#9fffe1;border-color:#46a98c}
       #controls #pedals [data-hold=Space]{background-color:#592837;color:#ffd1cc;border-color:#cc6972}
@@ -1023,7 +1029,9 @@
             <button data-hold="ArrowLeft">← Nhìn</button><button data-hold="ArrowRight">Nhìn →</button>
           </div>
           <div class="phCol">
-            <div class="phrow" id="transmission"><button data-act="P">P</button><button data-act="R">R</button><button data-act="N">N</button><button data-act="D">D</button></div>
+            <div id="transmission" role="slider" tabindex="0" aria-label="Kéo để chuyển số" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
+              <i></i><b>P</b><b>R</b><b>N</b><b>D</b>
+            </div>
             <div id="pedals"><button id="brakePedal" data-hold="Space">PHANH<span id="pressureLabel">Giữ để dừng</span></button><button data-hold="gas">GA</button></div>
           </div>
         </div>
@@ -3263,7 +3271,7 @@
             v: 0,
             on: false,
             starting: 0,
-            gear: 0,
+            gear: 0, pendingGear:null,
             signal: 0,
             steer: 0,
             centering: false,
@@ -3296,6 +3304,10 @@
           this.rpm = 0;
           this.starting = 0;
         }
+        requestGear(i){
+          if(!this.on)return "Hãy khởi động và chờ máy nổ";
+          this.pendingGear=i===this.gear?null:i;
+        }
         shift(n, held) {
           let g = clamp(this.gear + n, 0, 3);
           if (g === this.gear) return;
@@ -3310,6 +3322,16 @@
           if (this.starting) {
             this.starting = Math.max(0, this.starting - dt);
             if (!this.starting) this.on = true;
+          }
+          if(this.pendingGear!==null){
+            const target=this.pendingGear;
+            if(!this.on)this.pendingGear=null;
+            else if(target===2 || this.speed<=K.lock){
+              this.gear=target;
+              this.gas=0;
+              if(target!==2)this.v=0;
+              this.pendingGear=null;
+            }else h={...h,Space:true,pedal:1};
           }
           const easy = this.easy,
             cfg = K.assist;
@@ -4789,10 +4811,11 @@
           }
           if(this.app.phoneInput){
             if(idle)str=(free?"Lái tự do":"Thi sa hình")+" · Nhấn Bắt đầu trên điện thoại";
-            else if(v.on && !v.gear && !e.done && !e.emergency)str="Giữ Phanh rồi chạm D để đi tiếp";
-            else if(v.on && v.gear===2 && !e.done && !e.emergency)str="Giữ Phanh rồi chọn D hoặc R";
+            else if(v.on && !v.gear && !e.done && !e.emergency)str="Kéo cần số sang D để đi tiếp";
+            else if(v.on && v.gear===2 && !e.done && !e.emergency)str="Kéo cần số sang D hoặc R";
             else if(free && str.includes("km/h")===false && str.includes("<kbd>W</kbd>"))str="Giữ Ga để tiến · Kéo vô lăng để đánh lái";
             else if(free && str.includes("<kbd>S</kbd>"))str="Số R · Giữ Ga để lùi, Phanh để dừng";
+            str=str.replaceAll("Giữ phanh · Nhấn <kbd>↓</kbd> 2 lần để ra ô bằng D","Kéo sang D để ra ô").replaceAll("Giữ phanh và nhấn <kbd>↓</kbd> 2 lần để vào D","Kéo sang D").replaceAll("Giữ phanh và vào R","Kéo sang R").replaceAll("Giữ phanh rồi vào R","Kéo sang R");
             str=str.replaceAll("nguy hiểm V","khẩn cấp △").replaceAll("Tắt đèn V","Tắt đèn khẩn cấp △").replaceAll("Nhấn nhẹ <kbd>Space</kbd> để rà","Chạm Phanh để rà").replaceAll("Phanh <kbd>Space</kbd>","Giữ Phanh để dừng").replaceAll("nhấn ↑ 2 lần vào R","chọn R").replaceAll("Nhấn <kbd>↓</kbd> 2 lần để ra ô bằng D","Chọn D để ra ô").replaceAll("xi nhan trái <kbd>Q</kbd>","xi nhan trái").replaceAll("Xi nhan Q","Xi nhan trái").replaceAll("Xi nhan E","Xi nhan phải").replaceAll("nguy hiểm V","nguy hiểm △").replaceAll("<kbd>W</kbd>","<kbd>Ga</kbd>");
           }
           if (this.last !== str) {
@@ -5099,6 +5122,11 @@
         selectGear(i) {
           if (this.paused || this.mapOpen || this.ex.done) return;
           const v = this.v;
+          if(this.phoneInput){
+            const error=v.requestGear(i);
+            if(error)this.alert(error);
+            return;
+          }
           while (v.gear !== i) {
             const error = v.shift(Math.sign(i - v.gear), this.drivingInput);
             if (error) {
@@ -5153,6 +5181,10 @@
           if (k === "KeyC") this.rig.mode = (this.rig.mode + 1) % 4;
           if (k === "F3") this.debug = !this.debug;
           if (k === "Enter" || k === "NumpadEnter") {
+            if(this.ex.state==="idle"){
+              this.rig.mode=1;
+              this.rig.intro=this.rig.look=this.rig.pointerLook=0;
+            }
             v.start(this.audio);
             if (this.free) this.ex.state = "practice";
             else this.ex.begin();
@@ -5322,7 +5354,7 @@
           const wasLinked=!!link;
           link=null;
           if(peer){const old=peer;peer=null;old.destroy()}
-          game.phoneInput=null;game.hud.last=null;
+          game.v.pendingGear=null;game.phoneInput=null;game.hud.last=null;
           game.input.clear();
           document.body.classList.remove("paired");
           $("unlink").hidden=true;
@@ -5399,7 +5431,7 @@
         function report(){
           if(!link?.open)return;
           const v=game.v;
-          link.send({kind:"car",gear:v.gear,km:Math.round(v.speed),angle:Math.round(v.steer/K.steer*540),
+          link.send({kind:"car",gear:v.gear,target:v.pendingGear,km:Math.round(v.speed),angle:Math.round(v.steer/K.steer*540),
             free:game.free,multi:game.multi,easy:v.easy,auto:K.autoReturn,sound:game.audio.enabled,
             signal:v.signal,hazard:v.hazard,blink:v.blink,urgent:!!game.ex.emergency && !game.ex.done,paused:game.paused,done:game.ex.done,map:game.mapOpen,
             idle:game.ex.state==="idle",on:v.on||!!v.starting,model:model.id,stage:game.spawnIndex});
@@ -5438,7 +5470,47 @@
             left:keys.includes("ArrowLeft"),right:keys.includes("ArrowRight"),
             angle:finger===null?null:angle});
         };
+        const rail=$("transmission"),marks=rail.querySelectorAll("b");
+        let dragId=null;
+        function paintGear(value){
+          const i=Math.round(value);
+          rail.firstElementChild.style.left="calc("+value*25+"% + 3px)";
+          marks.forEach((b,n)=>b.classList.toggle("on",i===n));
+          rail.setAttribute("aria-valuenow",i);
+          rail.setAttribute("aria-valuetext","PRND"[i]);
+        }
+        function restoreGear(){
+          dragId=null;
+          rail.classList.remove("dragging");
+          paintGear(current.target??current.gear??0);
+        }
+        function position(e){
+          const r=rail.getBoundingClientRect();
+          return Math.max(0,Math.min(3,4*(e.clientX-r.left)/r.width-.5));
+        }
+        rail.onpointerdown=e=>{
+          if(dragId!==null || e.button!==0 || Math.round(position(e))!==(current.target??current.gear))return;
+          rail.setPointerCapture(e.pointerId);
+          dragId=e.pointerId;
+          rail.classList.add("dragging");
+        };
+        rail.onpointermove=e=>{if(dragId===e.pointerId)paintGear(position(e))};
+        rail.onpointerup=e=>{
+          if(dragId!==e.pointerId)return;
+          const i=Math.round(position(e));
+          restoreGear();
+          paintGear(i);
+          send("PRND"[i]);
+        };
+        rail.onlostpointercapture=rail.onpointercancel=e=>{if(e.pointerId===dragId)restoreGear()};
+        rail.onkeydown=e=>{
+          if(!["ArrowLeft","ArrowRight"].includes(e.key))return;
+          e.preventDefault();
+          const i=(current.target??current.gear)+(e.key==="ArrowRight"?1:-1);
+          if(i>=0&&i<=3)send("PRND"[i]);
+        };
         function release(){
+          restoreGear();
           held.clear();finger=null;press=null;showPressure(0);
           document.querySelectorAll("[data-hold]").forEach(b=>b.classList.remove("live"));send();
         }
@@ -5458,7 +5530,8 @@
           hazard.classList.toggle("flash",s.hazard && s.blink);
           hazard.classList.toggle("urgent",s.urgent);
           hazard.lastElementChild.textContent=s.hazard?"Đang bật":"Khẩn cấp";
-          $("speedText").textContent="PRND"[s.gear]+" · "+s.km+" km/h";
+          if(dragId===null)paintGear(s.target??s.gear);
+          $("speedText").textContent="PRND"[s.gear]+(s.target!=null?" → "+"PRND"[s.target]:"")+" · "+s.km+" km/h";
           if(finger===null && last>syncAfter){angle=s.angle;showAngle()}
           const labels={KeyP:s.paused?"Tiếp tục":"Tạm dừng",KeyT:s.free?"Lái tự do":"Thi sa hình",KeyY:s.multi?"Sân nhiều xe":"Lái một mình",
             KeyB:s.easy?"Ga êm":"Ga trực tiếp",KeyL:"Tự trả lái "+(s.auto?"bật":"tắt"),AudioToggle:s.sound?"Âm thanh bật":"Âm thanh tắt",
