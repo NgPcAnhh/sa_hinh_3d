@@ -951,6 +951,9 @@
       #controls #pedals{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;min-height:0;grid-row:span 3}
       #controls #pedals button{background:repeating-linear-gradient(135deg,#ffffff07 0 5px,transparent 5px 11px),#17453e;color:#9fffe1;border-color:#46a98c}
       #controls #pedals [data-hold=Space]{background-color:#592837;color:#ffd1cc;border-color:#cc6972}
+      #controls #pedals #brakePedal{display:flex;flex-direction:column;gap:6px;justify-content:center;align-items:center}
+      #pressureLabel{font-size:clamp(10px,1.6vw,13px);font-weight:600}
+      #controls #pedals #brakePedal.live{color:white;background:linear-gradient(to bottom,#b24350 var(--force),#482334 var(--force));border-color:#ff9f98}
       #controls #pedals .live{background:#ffda43;color:#15283e}
       #phMenu{position:fixed;inset:0;padding:12px 4vw;background:#0b1d30;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(42px,1fr);gap:8px;overflow:auto;touch-action:pan-y}
       #controls #phMenu button,#controls #phMenu select{font-size:14px;touch-action:manipulation}
@@ -1014,10 +1017,10 @@
           </div>
           <div class="phCol">
             <div class="phrow" id="transmission"><button data-act="P">P</button><button data-act="R">R</button><button data-act="N">N</button><button data-act="D">D</button></div>
-            <div id="pedals"><button data-hold="Space">PHANH</button><button data-hold="gas">GA</button></div>
+            <div id="pedals"><button id="brakePedal" data-hold="Space">PHANH<span id="pressureLabel">Giữ hoặc kéo ↓</span></button><button data-hold="gas">GA</button></div>
           </div>
         </div>
-        <div class="phrow"><button data-act="KeyC">Góc nhìn</button><button data-act="KeyG">Gương</button><button data-act="KeyP">Tạm dừng</button><button data-hold="ShiftLeft">Rà phanh</button></div>
+        <div class="phrow"><button data-act="KeyC">Góc nhìn</button><button data-act="KeyG">Gương</button><button data-act="KeyP">Tạm dừng</button></div>
         <div id="phMenu" hidden>
           <button id="backPad" class="hot">Về vô lăng</button>
           <button id="fullPad">Toàn màn hình</button><button id="quitPad">Ngắt kết nối</button>
@@ -3360,7 +3363,7 @@
           const gravity = K.g * Math.sin(this.pitch);
           const bias = dir * (pull - gravity) - drag;
           const brakeGoal = h.Space
-            ? 1
+            ? (h.pedal ?? 1)
             : slow
               ? clamp((bias + 2.85 * (this.v * dir - cfg.slow / 3.6)) / K.brake, 0, 0.43)
               : 0;
@@ -3368,7 +3371,7 @@
           this.v = this.gear
             ? move(this.v + (pull - K.g * Math.sin(this.pitch)) * dt, 0, (drag + this.brake * K.brake) * dt)
             : 0;
-          if (h.Space && u < 0.01) this.v = 0;
+          if (h.Space && u < 0.01 && brakeGoal*K.brake+drag>=Math.abs(pull-gravity)) this.v = 0;
           this.holding = !!h.Space && this.v === 0;
           let ds = this.v * dt,
             da = (ds * Math.tan(this.steer * rad)) / D.base;
@@ -4175,7 +4178,7 @@
           if (v.easy) {
             if ([1, 2, 7].includes(i) && !f.stop && gap >= 0 && gap < 8) {
               const distance = gap.toFixed(2) + " m";
-              const brakingDistance = (v.v * v.v) / (2 * K.brake) + Math.abs(v.v) * (K.brakeRise / 2 + 0.18);
+              const brakingDistance = (v.v * v.v) / (2 * K.brake) + Math.abs(v.v) * (K.brakeRise / 2 + (this.app.phoneInput ? .54 : .18));
               if (gap <= brakingDistance + 0.28) return "Phanh <kbd>Space</kbd> · Còn " + distance;
               return "Giữ <kbd>Shift</kbd> rà phanh · Còn " + distance;
             }
@@ -4655,7 +4658,7 @@
           );
           $("mode").disabled = e.state !== "idle";
           put("switchHint", idle ? "B · Đổi" : free ? "R · Tập lại" : "Đang thi");
-          const h = this.app.input.held;
+          const h = this.app.drivingInput;
           for (let [el, k] of this.keycaps) {
             if (k === "ArrowUp" || k === "ArrowDown") {
               const next = v.gear + (k === "ArrowUp" ? -1 : 1);
@@ -4791,7 +4794,7 @@
             else if(v.on && v.gear===2 && !e.done && !e.emergency)str="Giữ Phanh rồi chọn D hoặc R";
             else if(free && str.includes("km/h")===false && str.includes("<kbd>W</kbd>"))str="Giữ Ga để tiến · Kéo vô lăng để đánh lái";
             else if(free && str.includes("<kbd>S</kbd>"))str="Số R · Giữ Ga để lùi, Phanh để dừng";
-            str=str.replaceAll("nhấn ↑ 2 lần vào R","chọn R").replaceAll("Nhấn <kbd>↓</kbd> 2 lần để ra ô bằng D","Chọn D để ra ô").replaceAll("xi nhan trái <kbd>Q</kbd>","xi nhan trái").replaceAll("Xi nhan Q","Xi nhan trái").replaceAll("Xi nhan E","Xi nhan phải").replaceAll("nguy hiểm V","nguy hiểm △").replaceAll("<kbd>W</kbd>","<kbd>Ga</kbd>");
+            str=str.replaceAll("Giữ <kbd>Shift</kbd> rà phanh","Chạm nhẹ Phanh").replaceAll("Phanh <kbd>Space</kbd>","Kéo Phanh xuống").replaceAll("nhấn ↑ 2 lần vào R","chọn R").replaceAll("Nhấn <kbd>↓</kbd> 2 lần để ra ô bằng D","Chọn D để ra ô").replaceAll("xi nhan trái <kbd>Q</kbd>","xi nhan trái").replaceAll("Xi nhan Q","Xi nhan trái").replaceAll("Xi nhan E","Xi nhan phải").replaceAll("nguy hiểm V","nguy hiểm △").replaceAll("<kbd>W</kbd>","<kbd>Ga</kbd>");
           }
           if (this.last !== str) {
             $("sub").innerHTML = this.app.phoneInput ? str.replaceAll("Space","Phanh").replaceAll("Enter","Bắt đầu").replaceAll("Shift","Rà phanh").replaceAll("↓ 2 lần","chọn D").replaceAll("↑ 2 lần","chọn R") : str;
@@ -5376,7 +5379,9 @@
                 last=performance.now();
                 if(m.leave){drop();return}
                 game.phoneInput={
-                  Space:m.brake===true,ShiftLeft:m.slow===true,
+                  Space:m.brake===true,
+                  pedal:m.brake===true && Number.isFinite(m.pressure)?clamp(m.pressure,.04,1):undefined,
+                  ShiftLeft:m.slow===true,
                   ArrowLeft:m.left===true,ArrowRight:m.right===true,
                   KeyW:m.gas===true,KeyS:m.gas===true,
                   wheel:Number.isFinite(m.angle)?clamp(m.angle,-540,540):null
@@ -5414,15 +5419,29 @@
           rim.style.transform="rotate("+angle+"deg)";
           $("wheelNumber").textContent=Math.round(angle)+"°";
         };
+        const pedal=$("brakePedal");
+        let press=null;
+        function pressure(){
+          if(!press)return 0;
+          const elapsed=performance.now()-press.start;
+          return press.manual ?? (.18+.82*clamp((elapsed-160)/720,0,1));
+        }
+        function showPressure(level){
+          const value=Math.round(level*100)+"%";
+          pedal.style.setProperty("--force",value);
+          $("pressureLabel").textContent=level?value:"Giữ hoặc kéo ↓";
+        }
         const send=(action,index)=>{
           if(!link?.open)return;
           const keys=[...held.values()];
-          link.send({kind:"pad",action,index,brake:keys.includes("Space"),gas:keys.includes("gas"),
-            left:keys.includes("ArrowLeft"),right:keys.includes("ArrowRight"),slow:keys.includes("ShiftLeft"),
+          const force=pressure();
+          if(press)showPressure(force);
+          link.send({kind:"pad",action,index,brake:force>0,pressure:force,gas:keys.includes("gas") && !force,
+            left:keys.includes("ArrowLeft"),right:keys.includes("ArrowRight"),
             angle:finger===null?null:angle});
         };
         function release(){
-          held.clear();finger=null;
+          held.clear();finger=null;press=null;showPressure(0);
           document.querySelectorAll("[data-hold]").forEach(b=>b.classList.remove("live"));send();
         }
         function quit(msg){
@@ -5497,8 +5516,26 @@
           if(finger===e.pointerId){send();finger=null;syncAfter=performance.now()+130;send()}
         };
         for(const b of document.querySelectorAll("[data-hold]")){
-          b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held.set(e.pointerId,b.dataset.hold);b.classList.add("live");send()};
-          b.onlostpointercapture=b.onpointercancel=b.onpointerup=e=>{held.delete(e.pointerId);b.classList.toggle("live",[...held.values()].includes(b.dataset.hold));send()};
+          b.onpointerdown=e=>{
+            if(b===pedal){
+              if(press)return;
+              press={id:e.pointerId,start:performance.now(),y:e.clientY,manual:null};
+            }
+            b.setPointerCapture(e.pointerId);held.set(e.pointerId,b.dataset.hold);b.classList.add("live");send();
+          };
+          if(b===pedal)b.onpointermove=e=>{
+            if(press?.id!==e.pointerId)return;
+            const distance=e.clientY-press.y;
+            if(press.manual===null && Math.abs(distance)<10)return;
+            press.manual=clamp(pressure()+distance/Math.max(54,b.clientHeight*.48),.04,1);
+            press.y=e.clientY;
+            showPressure(press.manual);
+          };
+          b.onlostpointercapture=b.onpointercancel=b.onpointerup=e=>{
+            if(!held.delete(e.pointerId))return;
+            if(press?.id===e.pointerId){press=null;showPressure(0)}
+            b.classList.toggle("live",[...held.values()].includes(b.dataset.hold));send();
+          };
         }
         for(const b of document.querySelectorAll("[data-act]")){
           const trigger=()=>{
