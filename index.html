@@ -942,6 +942,17 @@
       #controls .live,#controls button:active{color:#0b2337;background:#8aefd4;border-color:white}
       .phrow{display:flex;gap:6px;min-height:0;align-items:center;justify-content:center}
       .phrow>*{flex:1}
+      #controls #hazardPad{display:flex;flex:1.55;align-items:center;justify-content:center;gap:5px;background:#9a2131;border:1px solid #ff8791;color:white}
+      #hazardPad svg{width:23px;height:23px;flex-shrink:0}
+      #controls #hazardPad.live,#pad button[data-key="KeyV"].latched{background:#ee2f37;border-color:white}
+      #controls #hazardPad.flash,#pad button[data-key="KeyV"].flash{background:#ffda43;color:#251c0b;border-color:white}
+      #pad button[data-key="KeyV"]:not(.latched){background:#8e2532;color:#fff;border-color:#ff8195}
+      #controls #hazardPad.urgent{box-shadow:0 0 0 3px #ffda43}
+      @media(max-width:520px){
+        #controls #hazardPad{flex-direction:column;gap:1px;font-size:11px}
+        #hazardPad svg{width:19px;height:18px}
+        #speedText{font-size:11px}
+      }
       #speedText{white-space:nowrap;color:#89f2d6;font-weight:bold;text-align:center}
       #phMain{display:grid;grid-template-columns:43fr 20fr 37fr;gap:9px;min-height:0}
       .phCol{display:grid;gap:6px;grid-auto-rows:1fr;min-height:0;min-width:0}
@@ -993,8 +1004,9 @@
       </form>
       <div id="controls" hidden>
         <div class="phrow">
-          <button data-act="KeyQ">◀ Trái</button><button data-act="KeyV">△</button>
           <span id="speedText">P · 0 km/h</span>
+          <button data-act="KeyQ">◀ Trái</button>
+          <button id="hazardPad" data-act="KeyV" aria-label="Đèn khẩn cấp" aria-pressed="false"><svg viewBox="0 0 32 28" aria-hidden="true"><path d="M16 2 30 26H2Z M16 11 10 22H22Z"/></svg><span>Khẩn cấp</span></button>
           <button data-act="KeyE">Phải ▶</button><button id="more">☰ Menu</button>
         </div>
         <div id="phMain">
@@ -1540,6 +1552,15 @@
           bend(-7);
           south(68);
           this.total = p.s;
+          // Ba đoạn đường nối, ngoài vạch tính giờ và khu vực thao tác từng bài.
+          const hillEnd=K.ramp+2*D.hill+D.flat;
+          const speedEnd=this.fast+D.speedLen;
+          const junctionExit=this.crossings[2].exit;
+          this.dangerZones=[
+            [hillEnd+14,hillEnd+43],
+            [junctionExit+16,junctionExit+51],
+            [speedEnd+16,speedEnd+60]
+          ];
           // Các đường vòng khép kín và đường nối cho các xe thi hạng khác.
           this.extras=[];
           this.circuits=[];
@@ -3913,9 +3934,10 @@
         }
         begin() {
           if (this.state !== "idle") return;
-          this.dangerAt =
-            (Math.random()<.5 ? K.ramp+2*D.hill+D.flat+20 : this.c.crossings[2].exit+22) +
-            Math.random()*10;
+          // Chỉ bốc một lần khi bắt đầu thi. Mỗi vùng có cùng xác suất.
+          const zones=this.c.dangerZones;
+          const [from,to]=zones[Math.floor(Math.random()*zones.length)];
+          this.dangerAt=mix(from,to,Math.random());
           this.enter(0);
           if (K.checkSeatbelt) this.app.j.fault("seatbelt");
         }
@@ -3926,7 +3948,7 @@
           if (!on && d.clear) this.emergency = null;
         }
         danger(dt, v, s, j, audio) {
-          if (s.front >= this.dangerAt) {
+          if (this.state==="exam" && s.front >= this.dangerAt) {
             this.dangerAt = Infinity;
             this.emergency = { age: 0 };
             this.app.speakUntil = 0;
@@ -4378,7 +4400,7 @@
             ["KeyW", "W", "Ga tiến"],
             ["KeyS", "S", "Ga lùi"],
             ["Space", "Space", "Phanh"],
-            ["KeyV", "V", "Cảnh báo"],
+            ["KeyV", "V", "Khẩn cấp"],
             null,
             ["ShiftLeft", "Shift", "Rà phanh"],
             ["KeyX", "X", "Trả lái"],
@@ -4670,6 +4692,7 @@
               k === "KeyQ" ? v.signal === -1 : k === "KeyE" ? v.signal === 1 : k === "KeyV" ? v.hazard : false;
             el.classList.toggle("pressed", !!h[k] || (k === "ShiftLeft" && !!h.ShiftRight));
             el.classList.toggle("latched", active);
+            if(k==="KeyV")el.classList.toggle("flash",v.hazard&&v.blink);
             if (["KeyQ", "KeyE", "KeyV"].includes(k)) el.setAttribute("aria-pressed", String(active));
             el.classList.toggle(
               "next",
@@ -4794,7 +4817,7 @@
             else if(v.on && v.gear===2 && !e.done && !e.emergency)str="Giữ Phanh rồi chọn D hoặc R";
             else if(free && str.includes("km/h")===false && str.includes("<kbd>W</kbd>"))str="Giữ Ga để tiến · Kéo vô lăng để đánh lái";
             else if(free && str.includes("<kbd>S</kbd>"))str="Số R · Giữ Ga để lùi, Phanh để dừng";
-            str=str.replaceAll("Giữ <kbd>Shift</kbd> rà phanh","Chạm nhẹ Phanh").replaceAll("Phanh <kbd>Space</kbd>","Kéo Phanh xuống").replaceAll("nhấn ↑ 2 lần vào R","chọn R").replaceAll("Nhấn <kbd>↓</kbd> 2 lần để ra ô bằng D","Chọn D để ra ô").replaceAll("xi nhan trái <kbd>Q</kbd>","xi nhan trái").replaceAll("Xi nhan Q","Xi nhan trái").replaceAll("Xi nhan E","Xi nhan phải").replaceAll("nguy hiểm V","nguy hiểm △").replaceAll("<kbd>W</kbd>","<kbd>Ga</kbd>");
+            str=str.replaceAll("nguy hiểm V","khẩn cấp △").replaceAll("Tắt đèn V","Tắt đèn khẩn cấp △").replaceAll("Giữ <kbd>Shift</kbd> rà phanh","Chạm nhẹ Phanh").replaceAll("Phanh <kbd>Space</kbd>","Kéo Phanh xuống").replaceAll("nhấn ↑ 2 lần vào R","chọn R").replaceAll("Nhấn <kbd>↓</kbd> 2 lần để ra ô bằng D","Chọn D để ra ô").replaceAll("xi nhan trái <kbd>Q</kbd>","xi nhan trái").replaceAll("Xi nhan Q","Xi nhan trái").replaceAll("Xi nhan E","Xi nhan phải").replaceAll("nguy hiểm V","nguy hiểm △").replaceAll("<kbd>W</kbd>","<kbd>Ga</kbd>");
           }
           if (this.last !== str) {
             $("sub").innerHTML = this.app.phoneInput ? str.replaceAll("Space","Phanh").replaceAll("Enter","Bắt đầu").replaceAll("Shift","Rà phanh").replaceAll("↓ 2 lần","chọn D").replaceAll("↑ 2 lần","chọn R") : str;
@@ -5403,7 +5426,7 @@
           const v=game.v;
           link.send({kind:"car",gear:v.gear,km:Math.round(v.speed),angle:Math.round(v.steer/K.steer*540),
             free:game.free,multi:game.multi,easy:v.easy,auto:K.autoReturn,sound:game.audio.enabled,
-            signal:v.signal,hazard:v.hazard,paused:game.paused,done:game.ex.done,map:game.mapOpen,
+            signal:v.signal,hazard:v.hazard,blink:v.blink,urgent:!!game.ex.emergency && !game.ex.done,paused:game.paused,done:game.ex.done,map:game.mapOpen,
             idle:game.ex.state==="idle",on:v.on||!!v.starting,model:model.id,stage:game.spawnIndex});
         }
         setInterval(()=>{if(link)report()},100);
@@ -5453,7 +5476,13 @@
           $("connection").textContent=msg;
         }
         function update(s){
+          if(s.urgent && !current.urgent){menu.hidden=true;navigator.vibrate?.([160,100,160])}
           current=s;last=performance.now();
+          const hazard=$("hazardPad");
+          hazard.setAttribute("aria-pressed",String(s.hazard));
+          hazard.classList.toggle("flash",s.hazard && s.blink);
+          hazard.classList.toggle("urgent",s.urgent);
+          hazard.lastElementChild.textContent=s.hazard?"Đang bật":"Khẩn cấp";
           $("speedText").textContent="PRND"[s.gear]+" · "+s.km+" km/h";
           if(finger===null && last>syncAfter){angle=s.angle;showAngle()}
           const labels={KeyP:s.paused?"Tiếp tục":"Tạm dừng",KeyT:s.free?"Lái tự do":"Thi sa hình",KeyY:s.multi?"Sân nhiều xe":"Lái một mình",
