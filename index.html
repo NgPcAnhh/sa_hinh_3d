@@ -1,0 +1,4686 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sa hình • Hạng B</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #86c4ec;
+        color: white;
+        font:
+          14px Arial,
+          sans-serif;
+        --y: #ffda43;
+        --m: #85f3ce;
+        --bg: linear-gradient(120deg, #101e31f7, #102338eb);
+        font-variant-numeric: tabular-nums;
+      }
+      canvas {
+        display: block;
+      }
+      #ui {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        transform-origin: top left;
+      }
+      section,
+      button,
+      .pill {
+        background: var(--bg);
+        box-shadow: 0 6px 20px #00182826;
+        border: 1px solid #ffffff24;
+        border-radius: 16px;
+      }
+      section {
+        position: absolute;
+        padding: 16px;
+      }
+      b {
+        font-weight: 750;
+      }
+      small,
+      .tag {
+        font-size: 11px;
+        letter-spacing: 1.4px;
+        font-weight: bold;
+        color: #b5c7da;
+        text-transform: uppercase;
+      }
+      button {
+        color: white;
+        pointer-events: auto;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        width: 43px;
+        height: 43px;
+        border-radius: 12px;
+      }
+      button:hover {
+        color: var(--y);
+        border-color: var(--y);
+      }
+      svg {
+        width: 21px;
+        height: 21px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #head {
+        top: 22px;
+        left: 24px;
+        width: 254px;
+        display: flex;
+        gap: 13px;
+        align-items: center;
+        padding: 13px 15px;
+      }
+      .logo {
+        background: var(--y);
+        color: #102237;
+        border-radius: 11px;
+        padding: 8px;
+      }
+      .logo svg {
+        display: block;
+        width: 27px;
+        height: 27px;
+      }
+      h2 {
+        font-size: 21px;
+        font-style: italic;
+        margin: 0 0 3px;
+        font-weight: 900;
+        letter-spacing: 0.3px;
+      }
+      #mapbox {
+        top: 106px;
+        left: 24px;
+        width: 254px;
+        padding: 15px;
+      }
+      #map {
+        width: 100%;
+        margin: 9px 0 0;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 9px;
+      }
+      #stage,
+      #dash,
+      #notice,
+      #toast {
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      #stage {
+        top: 22px;
+        width: 386px;
+        padding: 15px 19px;
+      }
+      #stage small,
+      #num,
+      .yellow {
+        color: var(--y);
+      }
+      #name {
+        margin: 7px 0 12px;
+        font-size: 21px;
+        font-weight: bold;
+      }
+      #steps {
+        display: flex;
+        gap: 4px;
+      }
+      #steps i {
+        height: 5px;
+        border-radius: 2px;
+        flex: 1;
+        background: #ffffff29;
+      }
+      #scorebox {
+        right: 24px;
+        top: 22px;
+        width: 238px;
+        padding: 14px 18px;
+      }
+      #scorebox div + div {
+        border-left: 1px solid #ffffff33;
+        padding-left: 18px;
+      }
+      strong {
+        display: block;
+        font-size: 27px;
+        margin-top: 4px;
+      }
+      #score {
+        color: var(--m);
+      }
+      em {
+        font: normal 14px Arial;
+        color: #aabbcb;
+      }
+      nav {
+        position: absolute;
+        right: 24px;
+        top: 118px;
+        display: flex;
+        gap: 8px;
+      }
+      #keys {
+        right: 24px;
+        bottom: 23px;
+        width: 238px;
+        font-size: 13px;
+      }
+      #keys .row {
+        margin-top: 10px;
+        color: #dfeaf8;
+      }
+      kbd {
+        display: inline-block;
+        min-width: 25px;
+        text-align: center;
+        background: #ffffff13;
+        border: 1px solid #ffffff38;
+        box-shadow: 0 2px #0003;
+        border-radius: 5px;
+        padding: 4px 6px;
+        color: white;
+        font: 700 12px Arial;
+      }
+      #notice {
+        bottom: 143px;
+        padding: 12px 19px;
+        white-space: nowrap;
+        display: flex;
+        gap: 11px;
+        align-items: center;
+        font-size: 15px;
+        font-weight: bold;
+        border-radius: 12px;
+      }
+      #notice kbd,
+      #modal button {
+        background: var(--y);
+        color: #101e31;
+        border: none;
+      }
+      #notice svg {
+        color: var(--y);
+      }
+      #dash {
+        bottom: 22px;
+        display: flex;
+        width: 466px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 20px;
+        height: 108px;
+        border-radius: 22px;
+      }
+      #speed {
+        text-align: center;
+        width: 110px;
+      }
+      #speed b {
+        font-size: 49px;
+        letter-spacing: -2px;
+        line-height: 1;
+        display: block;
+      }
+      #gear {
+        display: flex;
+        gap: 5px;
+        margin-bottom: 12px;
+      }
+      #gear b {
+        width: 30px;
+        text-align: center;
+        padding: 6px 0;
+        color: #9bafc5;
+        border-radius: 7px;
+        font-size: 17px;
+      }
+      #gear .on {
+        background: var(--y);
+        color: #102237;
+      }
+      #tach {
+        display: flex;
+        gap: 3px;
+        align-items: end;
+        height: 23px;
+        margin: 4px 0 8px;
+      }
+      #tach i {
+        width: 5px;
+        background: #ffffff30;
+        border-radius: 2px;
+      }
+      #dash > div + div {
+        border-left: 1px solid #ffffff23;
+        padding-left: 18px;
+      }
+      #engine {
+        font-size: 12px;
+        font-weight: bold;
+        color: #c6d2e1;
+      }
+      #toast {
+        top: 135px;
+        background: #a93125;
+        padding: 12px 20px;
+        font-weight: bold;
+      }
+      #debug {
+        position: absolute;
+        left: 24px;
+        bottom: 25px;
+        background: #071322e8;
+        padding: 15px;
+        line-height: 1.6;
+      }
+      #modal {
+        position: absolute;
+        inset: 0;
+        background: #06162894;
+        display: grid;
+        place-items: center;
+        pointer-events: auto;
+      }
+      #modal section {
+        position: relative;
+        width: 420px;
+        padding: 30px;
+      }
+      #modal button {
+        width: 100%;
+        font-weight: bold;
+        margin-top: 15px;
+      }
+      #log {
+        max-height: 32vh;
+        overflow: auto;
+        line-height: 1.8;
+      }
+      #modal h1 {
+        margin: 12px 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #hint {
+        position: absolute;
+        bottom: 24px;
+        left: 24px;
+        color: white;
+        text-shadow: 0 1px 5px #000;
+        font-weight: bold;
+        font-size: 13px;
+      }
+      #hint kbd {
+        background: #11243bdd;
+      }
+
+      #mode {
+        width: 100%;
+        height: 33px;
+        display: flex;
+        justify-content: space-between;
+        padding: 0 10px;
+        margin-top: 10px;
+        color: var(--m);
+        background: #84f3cd12;
+        border: 1px solid #84f3cd44;
+        border-radius: 8px;
+        font-weight: bold;
+        box-shadow: none;
+      }
+      #mode:disabled {
+        pointer-events: none;
+        opacity: 0.9;
+      }
+      #keys .row {
+        margin-top: 8px;
+      }
+      #keys kbd {
+        margin-left: 3px;
+        transition: background 0.08s;
+      }
+      #keys kbd.pressed {
+        background: var(--y);
+        color: #132237;
+      }
+      #steerbar {
+        position: relative;
+        background: #ffffff28;
+        height: 4px;
+        border-radius: 4px;
+        margin-top: 9px;
+      }
+      #steerbar:before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: -2px;
+        height: 8px;
+        width: 1px;
+        background: #fff9;
+      }
+      #steerpin {
+        position: absolute;
+        left: 50%;
+        top: -2px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--y);
+        transform: translateX(-50%);
+      }
+      #gear {
+        margin-bottom: 7px;
+      }
+      #brake {
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+      }
+      #keys .row:first-child {
+        margin: 0;
+      }
+
+      #mapbox {
+        cursor: zoom-in;
+        pointer-events: auto;
+      }
+      #mapbox:hover {
+        border-color: var(--y);
+      }
+      #atlas {
+        position: absolute;
+        inset: 0;
+        background: #061320c9;
+        display: grid;
+        place-items: center;
+        pointer-events: auto;
+        z-index: 20;
+      }
+      #atlas section {
+        position: relative;
+        width: min(1030px, 94%);
+        padding: 22px 28px;
+        background: #11243a;
+      }
+      #atlas h2 {
+        font-style: normal;
+      }
+      #atlas button {
+        width: auto;
+        padding: 0 15px;
+        height: 35px;
+      }
+      #atlas .layout {
+        display: grid;
+        grid-template-columns: 1fr 310px;
+        align-items: center;
+        gap: 25px;
+      }
+      #atlas canvas {
+        width: 100%;
+        max-height: 510px;
+        object-fit: contain;
+      }
+      #atlas ol {
+        list-style: none;
+        padding: 0;
+        line-height: 2.05;
+        font-size: 14px;
+      }
+      #atlas li b {
+        margin-right: 12px;
+        color: #96b2ce;
+      }
+      #atlas li.current,
+      #atlas li.current b {
+        color: var(--y);
+        font-weight: bold;
+      }
+      #atlas p {
+        line-height: 1.6;
+        color: #bdd0de;
+        margin: 5px 0;
+      }
+      #atlas a {
+        color: var(--m);
+      }
+
+      #choose,
+      #practice {
+        top: 22px;
+        right: 24px;
+        width: 254px;
+        padding: 12px 14px;
+      }
+      #choose button {
+        height: 34px;
+        width: 50%;
+        font-weight: 700;
+        border-radius: 9px;
+        background: #ffffff12;
+        box-shadow: none;
+        font-size: 14px;
+      }
+      #choose .row {
+        margin-top: 8px;
+        gap: 5px;
+      }
+      #choose button[aria-pressed="true"] {
+        background: var(--y);
+        color: #13253b;
+      }
+      #practice b {
+        color: var(--m);
+        font-size: 19px;
+        display: block;
+        margin-bottom: 6px;
+      }
+      #keys {
+        bottom: 193px;
+        width: 254px;
+        padding: 12px 15px;
+      }
+      #keys .row {
+        margin-top: 5px;
+      }
+      #keys header.row {
+        margin-top: 0;
+      }
+      #keys kbd {
+        padding: 3px 5px;
+      }
+      #mode {
+        height: 28px;
+        margin: 7px 0;
+      }
+      #hint {
+        bottom: 20px;
+      }
+      .mirror {
+        position: absolute;
+        bottom: 55px;
+        width: 254px;
+        height: 128px;
+        border: 5px solid #132133;
+        box-shadow:
+          0 0 0 1px #a4b5c4,
+          0 5px 14px #00192844;
+        border-radius: 19px;
+        pointer-events: auto;
+        cursor: pointer;
+        touch-action: none;
+      }
+      #leftMirror {
+        left: 24px;
+      }
+      #rightMirror {
+        right: 24px;
+      }
+      .mirror span {
+        background: #0b1b30db;
+        border-radius: 6px;
+        padding: 5px 8px;
+        position: absolute;
+        top: 6px;
+        font-size: 11px;
+        letter-spacing: 0.6px;
+        font-weight: bold;
+      }
+      #leftMirror span {
+        left: 6px;
+      }
+      #rightMirror span {
+        right: 6px;
+      }
+      .mirror.active {
+        border-color: var(--y);
+      }
+      #vision {
+        position: absolute;
+        right: 24px;
+        bottom: 23px;
+        width: 254px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        font-weight: bold;
+        text-shadow: 0 1px 5px black;
+      }
+      #vision kbd {
+        padding: 3px;
+        background: #0f2035e8;
+      }
+      #sight {
+        position: absolute;
+        left: 50%;
+        top: 24%;
+        height: 45%;
+        width: 2px;
+        box-shadow: 0 0 3px #0009;
+        background: repeating-linear-gradient(white 0 7px, transparent 7px 13px);
+      }
+      #sight:before {
+        content: "";
+        position: absolute;
+        left: -8px;
+        top: 49%;
+        border: 2px solid var(--y);
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        box-shadow: 0 0 2px black;
+      }
+      #align {
+        position: absolute;
+        top: 130px;
+        left: 50%;
+        width: 325px;
+        padding: 10px 16px;
+        transform: translateX(-50%);
+        background: #102137ef;
+        border-radius: 12px;
+        font-weight: bold;
+        text-align: center;
+      }
+      #trackbar {
+        height: 7px;
+        background: linear-gradient(90deg, #d4533c 25%, #65dfb0 25% 50%, #566c84 50%);
+        margin: 8px 0 2px;
+        border-radius: 4px;
+        position: relative;
+      }
+      #cursor {
+        position: absolute;
+        background: white;
+        top: -3px;
+        height: 13px;
+        width: 4px;
+        border-radius: 2px;
+        box-shadow: 0 0 3px black;
+      }
+      #align small {
+        font-size: 10px;
+        letter-spacing: 0.35px;
+      }
+      #debug {
+        bottom: 186px;
+      }
+      #atlas.practice li {
+        cursor: pointer;
+        padding: 0 6px;
+        border-radius: 6px;
+      }
+      #atlas.practice li:hover {
+        color: #ffda43;
+        background: #ffffff17;
+      }
+      #toast {
+        z-index: 2;
+      }
+
+      /* Điều khiển chuột, cảm ứng và bàn phím dùng chung trạng thái. */
+      #keys {
+        padding: 13px;
+        user-select: none;
+      }
+      #keys header {
+        margin-bottom: 9px;
+      }
+      #keys header button {
+        height: 22px;
+        width: auto;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        color: #bdd0de;
+        font-weight: 600;
+        font-size: 12px;
+      }
+      #mode {
+        margin: 0 0 9px;
+        height: 30px;
+      }
+      #mode:disabled {
+        opacity: 1;
+      }
+      #pad {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      #pad button {
+        height: 36px;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 3px;
+        padding: 4px 7px;
+        background: #ffffff0e;
+        color: #f1f6fe;
+        border-radius: 8px;
+        box-shadow: none;
+        font: 600 12px Arial;
+        touch-action: none;
+        user-select: none;
+      }
+      #pad kbd {
+        min-width: 22px;
+        background: #08182a80;
+        font-weight: 700;
+        padding: 3px 4px;
+        border-radius: 5px;
+        box-shadow: none;
+      }
+      #pad button:hover,
+      #pad button:focus-visible {
+        background: #ffffff22;
+        border-color: #d6e5fc88;
+      }
+      #pad button.pressed,
+      #pad button:active {
+        color: var(--y);
+        background: #eeb6202b;
+        border-color: var(--y);
+      }
+      #pad .pressed kbd {
+        background: var(--y);
+        color: #102237;
+      }
+      #pad button.latched {
+        color: var(--m);
+        background: #5fedbf22;
+        border-color: #5fedbf99;
+      }
+      #pad button[data-key="Space"] {
+        background: #a73c342f;
+        color: #ffb8b3;
+        border-color: #fa827660;
+      }
+      #pad button[data-key="Space"].pressed,
+      #pad button[data-key="KeyV"].latched {
+        background: #b13732;
+        color: white;
+        border-color: #ffb8b3;
+      }
+      #pad .divider {
+        height: 1px;
+        background: #ffffff24;
+        grid-column: span 2;
+        margin: 2px 0;
+      }
+      #pad button.next {
+        border-color: #79e7be98;
+        color: var(--m);
+      }
+      #pad .arrows kbd {
+        font: 700 16px Arial;
+        line-height: 16px;
+      }
+      #pad button:disabled {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      #padTip {
+        font-size: 11px;
+        text-align: center;
+        color: #bdcfdf;
+        margin-top: 9px;
+      }
+      #keys #padTip b {
+        color: var(--m);
+      }
+      #notice.start {
+        background: var(--y);
+        color: #0e2237;
+        cursor: pointer;
+        pointer-events: auto;
+        border: 1px solid #ffeb8a;
+        border-radius: 12px;
+        box-shadow:
+          0 4px 0 #b18419,
+          0 10px 22px #08122038;
+        padding: 12px 19px;
+        font-weight: 800;
+        min-width: 228px;
+        justify-content: center;
+      }
+      #notice.start:hover {
+        filter: brightness(1.08);
+      }
+      #notice.start svg {
+        color: #102237;
+      }
+      #notice.start kbd {
+        background: #102237;
+        color: white;
+        margin-left: 10px;
+      }
+      #notice.start:active {
+        bottom: 140px;
+        box-shadow: none;
+      }
+      #head small {
+        letter-spacing: 0.75px;
+      }
+      #hint,
+      #vision {
+        pointer-events: auto;
+        cursor: pointer;
+        user-select: none;
+      }
+      nav {
+        width: 254px;
+        justify-content: space-between;
+        gap: 5px;
+      }
+      nav button {
+        width: 44px;
+        height: 40px;
+      }
+      nav button.selected {
+        background: #14344a;
+        color: var(--m);
+        border-color: #72efd286;
+      }
+      #gear b {
+        cursor: pointer;
+        pointer-events: auto;
+      }
+      #gear b:hover {
+        outline: 1px solid #ffe475;
+      }
+      #ui button:focus-visible,
+      #notice:focus-visible {
+        outline: 2px solid var(--y);
+        outline-offset: 2px;
+      }
+      #keys .tag {
+        letter-spacing: 0.7px;
+      }
+      #hint {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      #hint button,
+      #vision button {
+        font-size: 12px;
+        width: auto;
+        height: auto;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        padding: 2px 6px 2px 2px;
+        border-radius: 7px;
+        background: #102338d9;
+      }
+      #hint button kbd,
+      #vision button kbd {
+        border: none;
+        background: #ffffff1c;
+        box-shadow: none;
+      }
+      #vision {
+        bottom: 19px;
+        align-items: center;
+      }
+      #practice {
+        pointer-events: auto;
+        cursor: pointer;
+      }
+      #keys .row {
+        margin-top: 0;
+      }
+      #wheelState {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        height: 19px;
+        margin-top: 2px;
+      }
+      #steerbar {
+        margin: 0;
+        flex: 1;
+        cursor: pointer;
+        pointer-events: auto;
+      }
+      #angle {
+        min-width: 48px;
+        text-align: right;
+        font-size: 11px;
+        font-weight: bold;
+      }
+      #pad .limit {
+        opacity: 0.48;
+      }
+      #pad button[data-key="ShiftLeft"] {
+        padding-inline: 5px;
+        font-size: 11.5px;
+      }
+      #pad button[data-key="ShiftLeft"].pressed {
+        color: #93ffd8;
+        border-color: #6dffca;
+        background: #16725d;
+      }
+      #modal #restart {
+        background: #ffffff12;
+        color: white;
+        margin-top: 8px;
+        border: 1px solid #ffffff22;
+      }
+      #carPicker{display:block;width:auto;height:22px;font:bold 12px Arial;padding:0 6px;background:#ffda4315;color:var(--y);border:1px solid #ffda4344;border-radius:6px;white-space:pre}
+      #carPicker:hover{background:var(--y);color:#102237}
+      #garage{width:min(920px,94vw);max-height:92vh;background:#0d2035;color:white;border:1px solid #57708b;border-radius:20px;padding:clamp(14px,3vw,28px);font-family:Arial,sans-serif}
+      #garage::backdrop{background:#021426a8;backdrop-filter:blur(5px)}
+      #garage .row{display:flex;justify-content:space-between;align-items:center}
+      #garage p{color:#b5c7da;font-size:13px;margin:5px 0 16px}
+      #fleet{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+      #fleet button{position:relative;width:100%;height:auto;text-align:left;padding:10px 14px;justify-items:start;background:#192f47;border:2px solid transparent;gap:4px}
+      #fleet button:hover,#fleet button:focus-visible{background:#254260;border-color:#abc5dd}
+      #fleet button[aria-pressed=true]{background:#283b47;border-color:var(--y);color:var(--y)}
+      #fleet button[aria-pressed=true]:after{content:"✓";position:absolute;top:6px;right:8px}
+      #fleet svg{width:100%;height:56px;stroke:none}
+      #fleet small{font:700 10px Arial;letter-spacing:.6px}
+      #fleet strong{font-size:17px}
+      #fleet span{font:12px Arial;color:#b4cadf}
+      @media(max-width:720px){#fleet{grid-template-columns:repeat(2,1fr)}#fleet button{padding:7px}#fleet svg{height:38px}}
+    </style>
+  </head>
+  <body>
+    <dialog id="garage" aria-labelledby="garageTitle">
+      <div class="row"><h2 id="garageTitle">Chọn xe tập lái</h2><button id="closeGarage" aria-label="Đóng">✕</button></div>
+      <p>Chọn một mẫu để đổi xe. Kích thước dài × rộng dưới đây là số liệu mô phỏng.</p>
+      <div id="fleet"></div>
+    </dialog>
+    <div id="ui">
+      <section id="head">
+        <div class="logo">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M2 11Q12 7 22 11L16 14 14 21H10L8 14Z" />
+            <circle cx="12" cy="12" r="1" />
+          </svg>
+        </div>
+        <div>
+          <h2>SA HÌNH 3D</h2>
+          <button id="carPicker" title="Chọn xe trước khi bắt đầu · J">Vios · Đổi xe J</button>
+        </div>
+      </section>
+      <section id="mapbox">
+        <div class="row"><small>Sơ đồ sân thi · M</small><b id="num"></b></div>
+        <canvas width="444" height="374" id="map"></canvas>
+      </section>
+      <div id="atlas" hidden>
+        <section>
+          <div class="row">
+            <h2>Sơ đồ sân hạng B</h2>
+            <button id="closeMap">Đóng　M / Esc</button>
+          </div>
+          <div class="layout">
+            <canvas id="bigMap" width="1554" height="1309"></canvas>
+            <div>
+              <small id="legendTitle">Lộ trình 11 bài</small>
+              <ol id="legend"></ol>
+              <small>4 lượt qua ngã tư</small>
+              <p>Đi thẳng → Đi thẳng → Rẽ trái → Rẽ phải</p>
+              <p id="routeKey">
+                <b class="yellow">Vàng</b> · Đường sắp đi　 <b style="color: #85f3ce">Xanh</b> · Đã đi
+              </p>
+              <p id="freeKey" hidden>Chọn số trên sơ đồ hoặc tên bài để đến nơi tập. Nhấn R để tập lại.</p>
+              <p>Chạy theo tuyến B. Các nhánh xám mờ dành cho làn khác.</p>
+              <p>
+                Phỏng theo
+                <a
+                  target="_blank"
+                  rel="noopener"
+                  href="https://taplai.com/gioi-thieu-so-do-thi-lai-xe-b2-va-thuc-hanh-11-bai-thi-sa-hinh.html"
+                  >sơ đồ Tập Lái</a
+                >. Tỷ lệ đã điều chỉnh.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+      <section id="stage">
+        <div class="row"><small id="step"></small><span id="dist"></span></div>
+        <div id="name"></div>
+        <div id="steps"></div>
+      </section>
+      <section id="choose">
+        <small>Chế độ lái · T</small>
+        <div class="row">
+          <button id="examMode" aria-pressed="true">Thi sa hình</button
+          ><button id="freeMode" aria-pressed="false">Lái tự do</button>
+        </div>
+      </section>
+      <section id="practice" hidden><b>Lái tự do</b><small>M · Chọn nơi tập</small></section>
+      <section id="scorebox" hidden class="row">
+        <div>
+          <small>Điểm thi</small><strong><span id="score">100</span><em> /100</em></strong>
+        </div>
+        <div><small>Thời gian</small><strong id="time">00:00</strong></div>
+      </section>
+      <nav>
+        <button title="Âm thanh" id="sound">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16 M19 5Q26 12 19 19" />
+          </svg></button
+        ><button id="toggleMirrors" aria-label="Ẩn hoặc hiện gương" title="Gương chiếu hậu (G)">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 8Q3 5 7 5H17Q21 5 21 8L20 15Q20 17 17 17H7Q4 17 4 15Z M12 3V5 M8 13L12 9M13 13L15 11" />
+          </svg></button
+        ><button id="cam" title="Camera (C)">
+          <svg viewBox="0 0 24 24">
+            <path d="M2 7H7L9 4H15L17 7H22V20H2Z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg></button
+        ><button id="toggleKeys" title="Ẩn hoặc hiện điều khiển (H)" aria-label="Điều khiển">
+          <svg viewBox="0 0 24 24">
+            <rect x="2" y="5" width="20" height="14" rx="3" />
+            <path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8" />
+          </svg></button
+        ><button id="pause" title="Tạm dừng (P)">
+          <svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5V19M16 5V19" /></svg>
+        </button>
+      </nav>
+      <section id="keys">
+        <header class="row">
+          <small>Điều khiển</small><button id="hideKeys" title="Ẩn bảng điều khiển">Ẩn · H</button>
+        </header>
+        <button id="mode"></button>
+        <div id="pad"></div>
+        <div id="padTip"></div>
+      </section>
+      <div id="leftMirror" class="mirror" title="Giữ ← hoặc giữ chuột để nhìn trái"><span>←　TRÁI</span></div>
+      <div id="rightMirror" class="mirror" title="Giữ → hoặc giữ chuột để nhìn phải"><span>PHẢI　→</span></div>
+      <div id="vision">
+        <span><kbd>←</kbd> <kbd>→</kbd> Giữ để nhìn</span><button id="mirrorBtn"><kbd>G</kbd> Gương</button>
+      </div>
+      <div id="sight" hidden></div>
+      <div id="align" hidden>
+        <div id="gap"></div>
+        <div id="trackbar"><i id="cursor"></i></div>
+        <small>Giữ ← / → · Căn cọc vàng vào tâm</small>
+      </div>
+      <div id="hint">
+        <button id="viewBtn"><kbd>C</kbd><span id="view"></span></button
+        ><button id="keysBtn"><kbd>H</kbd>Phím</button>
+      </div>
+      <section id="notice" role="status" aria-live="polite">
+        <svg viewBox="0 0 24 24"><path d="M3 10H7L19 5V19L7 14H3Z M7 14L9 20H6L4 14M22 10V14" /></svg
+        ><span id="sub"></span>
+      </section>
+      <section id="dash">
+        <div id="speed"><b id="km">0</b><small>km/h</small></div>
+        <div>
+          <div id="gear"></div>
+          <div class="row"><b id="L">◀</b><span id="engine"></span><b id="R">▶</b></div>
+          <div id="wheelState">
+            <div id="steerbar"><i id="steerpin"></i></div>
+            <span id="angle">Thẳng</span>
+          </div>
+        </div>
+        <div>
+          <div class="row"><b id="rpm">0</b><small>rpm</small></div>
+          <div id="tach"></div>
+          <small id="brake"></small>
+        </div>
+      </section>
+      <section id="toast" hidden></section>
+      <pre id="debug" hidden></pre>
+      <div id="modal" hidden>
+        <section>
+          <small id="result"></small>
+          <h1 id="title"></h1>
+          <div id="log"></div>
+          <button id="resume"></button><button id="restart">Về màn hình đầu · F2</button>
+        </section>
+      </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+      "use strict";
+      // Đơn vị m, s, độ, km/h. Kích thước gần đúng @verify QCVN 40:2015/BGTVT
+      // Phần hướng dẫn bị ngắt ở mục 6. Các ngưỡng, thời gian và mức phạt dưới đây dùng cho luyện tập.
+      const CONFIG = {
+        // Sân luyện tập nới rộng theo yêu cầu. Các mốc chấm tham khảo TT 108/2026/TT-BCA.
+        view: { eye: 1.41, eyeHeight: 1.262, targetGap: 0.25, mirrorRate: 24, mirrorFov: 43, lookTime: 0.18 },
+        dims: {
+          road: 5,
+          line: 0.1,
+          curb: 0.15,
+          // Kích thước Toyota Vios 1.5G CVT, lốp 185/60R15. Mô hình chia đều phần nhô hai đầu.
+          car: 4.425,
+          width: 1.73,
+          height: 1.475,
+          base: 2.55,
+          track: 1.4675,
+          frontTrack: 1.475,
+          rearTrack: 1.46,
+          tire: 0.185,
+          patch: 0.603,
+          wheelRadius: 0.3015,
+          turningRadius: 5.1,
+          zebra: 3,
+          gap: 1,
+          hill: 14,
+          flat: 4,
+          grade: 0.1,
+          hillStop: 8,
+          strip: 0.6,
+          stripLen: 10,
+          cornerExtra: 2.4,
+          SExtra: 2.6,
+          radius: 8,
+          bayExtra: 1.15,
+          longExtra: 2.4,
+          deepExtra: 1.4,
+          railGap: 5,
+          speedLen: 50,
+          turn: 7,
+          apron: 7,
+          margin: 0.45,
+          railTrack: 1.4,
+          curbWidth: 0.22,
+        },
+        // Khoảng cách dọc tuyến thẳng đầu tiên
+        start: 8,
+        walk: 25,
+        ramp: 38,
+        // Sân mẫu theo https://taplai.com/img/baiviet/so-do-thi-lai-xe-b2.jpg
+        // Mặt bằng quy đổi sang mét, giữ bề rộng dành cho luyện tập.
+        layout: { seam: 12, exit: [3, 6, 1, 4, 22, 3, 12, 9, 0, 11, -12] },
+        dt: 1 / 120,
+        // Hỗ trợ bàn phím. B chuyển chế độ khi chưa thi.
+        assist: {
+          enabled: true,
+          forward: 17,
+          reverse: 6,
+          slow: 2,
+          parkingSteer: 43,
+          selfCenterSpeed: 7,
+          trailLength: 4.4,
+          fast: 29,
+
+          turnRate: 58,
+          centerRate: 88,
+          softGas: 0.82,
+        },
+        // Quy đổi bán kính quỹ đạo bánh trước ngoài về góc lái mô hình xe đạp.
+        get steer() {
+          const d = this.dims;
+          return (
+            (Math.atan(d.base / (Math.sqrt(d.turningRadius ** 2 - d.base ** 2) - d.frontTrack / 2)) * 180) /
+            Math.PI
+          );
+        },
+        steerRate: 47,
+        returnRate: 68,
+        creep: 6,
+        reverse: 5,
+        pull: 1.2,
+        accel: 2.5,
+        brake: 7,
+        brakeRise: 0.15,
+        g: 9.81,
+        idle: 800,
+        ratios: [178, 104, 70, 50],
+        shift: [14, 27, 43],
+        crank: 0.8,
+        blink: 1.5,
+        lock: 0.001,
+        impact: 5,
+        stopSpeed: 0.08,
+        stopZone: 3,
+        gateTolerance: 0.08,
+        stopTolerance: 0.01,
+        parkingReverse: 0.02,
+        greenWarn: 20,
+        greenFail: 30,
+        dangerStop: 3,
+        dangerLight: 5,
+        dangerClear: 6,
+        finishRun: 9,
+        checkSeatbelt: false,
+        pass: 80,
+        points: 100,
+        limit: 24,
+        maxRPM: 4000,
+        startWarn: 20,
+        startFail: 30,
+        signalOff: 5,
+        stopGap: 0.5,
+        hillTime: 30,
+        rollback: 0.5,
+        parkTime: 120,
+        curveTime: 120,
+        overTime: 1080,
+        repeat: 3,
+        lineRepeat: 5,
+        red: 9,
+        green: 23,
+        amber: 3,
+        trainPeriod: 19,
+        fine: {
+          turning: ["Thiếu xi nhan khi rẽ", 5],
+          dangerBrake: ["Không dừng xe trong 3 giây", 10],
+          dangerOn: ["Không bật đèn nguy hiểm trong 5 giây", 10],
+          dangerOff: ["Không tắt đèn đúng lúc trước khi đi", 10],
+          speedTest: ["Chưa đạt yêu cầu đổi số và tốc độ", 5],
+          junction: ["Quá 20 giây qua ngã tư", 5],
+          seatbelt: ["Không thắt dây an toàn", 5],
+          left: ["Thiếu xi nhan trái", 5],
+          right: ["Thiếu xi nhan phải", 5],
+          signal: ["Chưa tắt xi nhan trái", 5],
+          late: ["Xuất phát chậm", 5],
+          stop: ["Dừng sai vị trí", 5],
+          miss: ["Không dừng xe", 5],
+          line: ["Bánh xe đè vạch", 5],
+          track: ["Ra ngoài vệt bánh xe", 5],
+          rpm: ["Quá 4.000 vòng/phút", 5],
+          speed: ["Vượt tốc độ", 1],
+          time: ["Quá thời gian", 1],
+          stall: ["Chết máy", 5],
+          red: ["Vượt đèn đỏ", 10],
+          up: ["Chưa tăng trên 24 km/h", 5],
+          down: ["Chưa giảm dưới 24 km/h", 5],
+          slow: ["Quá thời gian làm bài", 5],
+        },
+      };
+      const D = CONFIG.dims,
+        K = CONFIG,
+        T = window.THREE,
+        $ = (id) => document.getElementById(id),
+        rad = Math.PI / 180,
+        clamp = (n, a, b) => Math.min(b, Math.max(a, n)),
+        mix = (a, b, t) => a + (b - a) * t,
+        move = (a, b, d) => a + clamp(b - a, -d, d),
+        pad = (n) => String(n).padStart(2, "0"),
+        clock = (t) => pad(Math.floor(t / 60)) + ":" + pad(Math.floor(t % 60));
+      const names = [
+        "Xuất phát",
+        "Nhường đường người đi bộ",
+        "Dừng và khởi hành ngang dốc",
+        "Vệt bánh xe và đường vuông góc",
+        "Ngã tư có đèn tín hiệu",
+        "Đường vòng quanh co",
+        "Ghép xe dọc",
+        "Dừng trước đường sắt",
+        "Thay đổi số trên đường bằng",
+        "Ghép xe ngang",
+        "Kết thúc",
+      ];
+      function point(p, l = 0, f = 0) {
+        return {
+          x: p.x + Math.cos(p.a) * l + Math.sin(p.a) * f,
+          z: p.z + Math.sin(p.a) * l - Math.cos(p.a) * f,
+          a: p.a,
+        };
+      }
+      function local(p, q) {
+        let x = q.x - p.x,
+          z = q.z - p.z;
+        return [x * Math.cos(p.a) + z * Math.sin(p.a), x * Math.sin(p.a) - z * Math.cos(p.a)];
+      }
+      function groundHeight(x, z) {
+        return Math.abs(x) < 4
+          ? D.grade * clamp(Math.min(-z - K.ramp, K.ramp + 2 * D.hill + D.flat + z), 0, D.hill)
+          : 0;
+      }
+      // Tim đường theo chiều kim đồng hồ. Mỗi đoạn giữ cùng dữ liệu cho đồ họa, bản đồ và cảm biến.
+      // Thông số mô phỏng theo mét, không dùng làm dữ liệu kỹ thuật của hãng.
+      const standard = {...D};
+      const fleet = [
+        // Hãng, mẫu, kiểu, sơn, dài, rộng, cao, cơ sở, bán kính quay, bán kính lốp, bề rộng lốp, màu xem trước
+        ["Toyota","Vios","Sedan",0xbbc2c9,4.425,1.73,1.475,2.55,5.1,.3015,.185],
+        ["VinFast","VF 3","Mini SUV",0xffad12,3.19,1.679,1.622,2.075,4.4,.329,.175],
+        ["Toyota","Camry","Sedan",0x344962,4.92,1.84,1.445,2.825,5.7,.335,.235],
+        ["Hyundai","Grand i10","Hatchback",0x26a5bc,3.815,1.68,1.52,2.45,4.9,.292,.175],
+        ["Kia","Morning","Hatchback",0xb5c82a,3.595,1.595,1.485,2.4,4.7,.282,.175],
+        ["Honda","City","Sedan",0xb31b27,4.58,1.748,1.467,2.6,5.0,.305,.185],
+        ["Mazda","Mazda3","Sedan",0x911226,4.66,1.795,1.44,2.725,5.3,.327,.215],
+        ["VinFast","VF 5","SUV",0x2275cc,3.965,1.72,1.58,2.514,5.2,.328,.205],
+        ["Toyota","Corolla Cross","SUV",0x628785,4.46,1.825,1.62,2.64,5.2,.345,.225],
+        ["Mitsubishi","Xpander","MPV",0xa9acb3,4.595,1.75,1.75,2.775,5.2,.344,.205],
+        ["Toyota","Fortuner","SUV",0x715143,4.795,1.855,1.835,2.745,5.8,.39,.265]
+      ].map(([brand,name,type,color,car,width,height,base,turningRadius,wheelRadius,tire],id)=>
+        ({id,brand,name,type,color,car,width,height,base,turningRadius,wheelRadius,tire}));
+      let model=fleet[0];
+      function configureCar(m){
+        model=m;
+        const {car,width,height,base,turningRadius,wheelRadius,tire}=m;
+        const track=width-tire-.062;
+        Object.assign(D,standard);
+        if(m.id)Object.assign(D,{car,width,height,base,turningRadius,wheelRadius,tire,
+          patch:2*wheelRadius,track,frontTrack:track,rearTrack:track});
+        K.view.eyeHeight=height-.213;
+        K.view.eye=base/2+.135;
+        $("carPicker").textContent=m.name+"  ·  Đổi xe  J";
+      }
+      function setupGarage(app){
+        const dialog=$("garage");
+        for(const m of fleet){
+          const button=document.createElement("button");
+          const w=m.car*30,h=m.height*30,r=m.wheelRadius*30,a=m.base*15;
+          const sedan=m.type==="Sedan",boxy=m.id===1;
+          const f=boxy?.52:sedan?.27:.38,t=boxy?.76:sedan?.39:.66;
+          const wheel=x=>'<circle cx="'+x+'" cy="'+(-r)+'" r="'+r+'" fill="#091320"/><circle cx="'+x+'" cy="'+(-r)+'" r="'+r*.63+'" fill="#b7c7d8"/><circle cx="'+x+'" cy="'+(-r)+'" r="'+r*.34+'" fill="#324961"/>';
+          button.innerHTML='<svg viewBox="-86 -60 172 65" aria-hidden="true"><g transform="translate(0 -1) scale('+w/2+' '+h+')"><path fill="#'+m.color.toString(16).padStart(6,"0")+'" d="M-1 -.2 V-.47 Q-1 -.55 -.66 -.63 L-'+f+' -.94 Q-.2 -1 '+t+' -.96 L.91 '+(sedan?'-.66': '-.78')+' V-.64 L1 -.58 V-.2Z"/><path fill="#19344b" d="M-.59 -.64 L-'+(f-.04)+' -.91 H'+(t-.05)+' L.74 -.64Z"/><path fill="#0d2435" d="M.04 -.92H.1V-.62H.04Z"/><path fill="#f34042" d="M.8 -.56H1V-.47H.85Z"/><path fill="#fff" d="M-1 -.49H-.78L-.9 -.41H-1Z"/></g>'+wheel(-a)+wheel(a)+'</svg><small>'+m.brand+' · '+m.type+'</small><strong>'+m.name+'</strong><span>'+m.car.toFixed(2)+' × '+m.width.toFixed(2)+' m</span>';
+          button.onclick=()=>{
+            dialog.close();
+            if(m!==model)app.changeCar(m);
+          };
+          $("fleet").append(button);
+        }
+        $("carPicker").onclick=()=>app.openGarage();
+        $("closeGarage").onclick=()=>dialog.close();
+        dialog.onclose=()=>{$("carPicker").blur();app.input.clear()};
+        configureCar(model);
+      }
+      class Course {
+        constructor() {
+          let layout = K.layout,
+            p = { x: 0, z: layout.seam, a: 0, s: -layout.seam };
+          this.path = [p];
+          let line = (len, r = 0) => {
+              let n = Math.ceil(len * 2),
+                h = len / n;
+              for (let i = 0; i < n; i++) {
+                let a = p.a + (r ? h / r : 0);
+                p = {
+                  x: p.x + (r ? r * (Math.cos(p.a) - Math.cos(a)) : h * Math.sin(a)),
+                  z: p.z + (r ? r * (Math.sin(p.a) - Math.sin(a)) : -h * Math.cos(a)),
+                  a,
+                  s: p.s + h,
+                };
+                this.path.push(p);
+              }
+            },
+            turn = (r, angle = 90) => line(Math.abs(r * angle * rad), r);
+          // Trục u hướng sang phải và v hướng xuống trên sơ đồ, tâm ngã tư (0,0).
+          const U = () => -p.z - 42,
+            V = () => p.x + 84;
+          const east = (u) => line(u - U()),
+            west = (u) => line(U() - u),
+            north = (v) => line(V() - v),
+            south = (v) => line(v - V());
+          let turns = (this.turns = []),
+            bend = (r) => {
+              turns.push({ s: p.s, dir: Math.sign(r) });
+              turn(r);
+            };
+          this.crossings = [];
+          const crossing = (dir, len) => {
+            this.crossings.push({ stop: p.s, exit: p.s + len, dir, index: this.crossings.length });
+          };
+          // Xuất phát phía dưới, dốc, vòng trái vào hình chữ Z làn B.
+          east(97);
+          bend(-7);
+          north(62);
+          bend(-7);
+          west(91);
+          K.tracks = p.s;
+          west(72);
+          this.z0 = p.s;
+          turn(7);
+          turn(-7);
+          this.z1 = p.s;
+          west(10);
+          turn(7);
+          this.corner = p.s;
+          north(11);
+          this.light = p.s;
+          crossing(0, 22);
+          // Lượt 1 đi thẳng. Vào làn B chữ S từ đầu trên.
+          north(-45);
+          bend(7);
+          east(16);
+          bend(7);
+          south(-39);
+          this.s0 = p.s;
+          turn(-D.radius, 90);
+          turn(D.radius, 90);
+          this.s1 = p.s;
+          south(-10);
+          turn(7);
+          west(11);
+          crossing(0, 22);
+          // Lượt 2 đi thẳng sang khu ghép dọc ở góc trên trái.
+          west(-65);
+          bend(7);
+          north(-45);
+          bend(7);
+          east(-42);
+          this.bay1 = p.s;
+          east(-10);
+          bend(7);
+          south(-11);
+          crossing(-1, 25);
+          // Lượt 3 rẽ trái đi đường sắt, sau đó tăng tốc trên cạnh trên.
+          south(-4);
+          turn(-7);
+          east(97);
+          bend(-7);
+          north(-28);
+          this.rail = p.s;
+          north(-45);
+          bend(-14);
+          west(86);
+          this.fast = p.s;
+          west(-65);
+          bend(-14);
+          south(-11);
+          bend(-14);
+          east(-42);
+          this.bay2 = p.s;
+          // Lượt 4 rẽ phải, về sân đỗ phía dưới trái.
+          east(-13);
+          crossing(1, 17);
+          east(-10);
+          turn(7);
+          south(16);
+          bend(7);
+          west(-72);
+          bend(-7);
+          south(68);
+          this.total = p.s;
+          // Các làn dự phòng được tách khỏi cảm biến của tuyến B.
+          const extras = (this.extras = []);
+          const lane = (pts) =>
+            extras.push(
+              new T.CatmullRomCurve3(pts.map(([u, v]) => new T.Vector3(v - 84, 0, -42 - u))).getPoints(90),
+            );
+          for (let j = 0; j < 3; j++) {
+            let y = 44 - j * 11,
+              u = 58 - j * 13;
+            lane([
+              [101, y],
+              [u + 7, y],
+              [u + 3, y - 1],
+              [u + 2, y - 5],
+              [u + 1, y - 9],
+              [u - 3, y - 10],
+              [6, y - 10],
+            ]);
+          }
+          lane([
+            [14, -49],
+            [14, -25],
+            [18, -20],
+            [24, -20],
+            [29, -23],
+            [31, -21],
+            [31, -7],
+          ]);
+          lane([
+            [40, -49],
+            [46, -46],
+            [46, -34],
+            [50, -28],
+            [56, -28],
+            [64, -33],
+            [70, -31],
+            [72, -25],
+            [72, -7],
+          ]);
+          lane([
+            [50, -49],
+            [56, -45],
+            [56, -41],
+            [60, -38],
+            [67, -40],
+            [74, -41],
+            [81, -37],
+            [82, -27],
+            [82, -7],
+          ]);
+          lane([
+            [65, -49],
+            [85, -49],
+            [94, -44],
+            [96, -38],
+            [96, -7],
+          ]);
+          lane([
+            [-52, -48],
+            [-60, -46],
+            [-61, -36],
+            [-61, -24],
+            [-56, -22],
+            [-55, -28],
+            [-55, -47],
+          ]);
+          lane([
+            [-31, -48],
+            [-31, -29],
+            [-30, -16],
+            [-24, -14],
+            [-19, -19],
+            [-19, -48],
+          ]);
+
+          let ends = [
+            K.start,
+            K.walk,
+            K.ramp + 2 * D.hill + D.flat,
+            this.corner,
+            this.light,
+            this.s1,
+            this.bay1,
+            this.rail,
+            this.fast + D.speedLen,
+            this.bay2,
+            this.total,
+          ].map((s, i) => s + layout.exit[i]);
+          this.bays = [this.bay1, this.bay2].map((s, i) => {
+            let w = i === 0 ? D.width + D.bayExtra : D.car + D.longExtra,
+              d = i === 0 ? D.car + D.deepExtra : D.width + D.bayExtra;
+            return { s, w, d, l: D.apron / 2, p: this.at(s), zone: [s + w / 2, s + 10] };
+          });
+          this.isCross = (s) => this.crossings.some((q) => s >= q.stop + 1 && s <= q.exit - 1);
+          this.stopMarks = [
+            K.walk,
+            K.ramp + D.hillStop,
+            this.rail - D.railGap,
+            ...this.crossings.map((q) => q.stop),
+          ];
+          this.practicePoints = [
+            0,
+            K.walk - 16,
+            K.ramp - 5,
+            K.tracks - 8,
+            this.light - 17,
+            this.s0 - 6,
+            this.bay1 - 12,
+            this.rail - 20,
+            this.fast - 9,
+            this.bay2 - 12,
+            this.total - 32,
+          ];
+          this.stages = ends.map((exit, i) => {
+            let entry = i ? ends[i - 1] : -5,
+              stop = [
+                K.start,
+                K.walk,
+                K.ramp + D.hillStop,
+                null,
+                this.light,
+                null,
+                null,
+                this.rail - D.railGap,
+                this.fast,
+                null,
+                exit,
+              ][i],
+              poly = this.path.filter((q) => q.s >= entry && q.s <= exit);
+            return {
+              entry,
+              exit,
+              stop,
+              polygon: [
+                ...poly.map((q) => point(q, -this.width(q.s) / 2)),
+                ...poly.reverse().map((q) => point(q, this.width(q.s) / 2)),
+              ],
+              gates: [entry, exit].map((s) => [-1, 1].map((k) => point(this.at(s), (k * this.width(s)) / 2))),
+              lines: [],
+            };
+          });
+          this.lines = [];
+          for (let i = 1; i < this.path.length; i++) {
+            if (this.isCross(this.path[i].s)) continue;
+            let a = this.path[i - 1],
+              b = this.path[i];
+            for (let k of [-1, 1]) {
+              let bay = this.bays.find((v) => Math.abs((a.s + b.s) / 2 - v.s) < v.w / 2);
+              if (bay && k === 1) continue;
+              this.mark(point(a, (k * this.width(a.s)) / 2), point(b, (k * this.width(b.s)) / 2), a.s);
+            }
+          }
+          for (let v of this.bays) {
+            let pts = [
+              [-1, 0],
+              [-1, 1],
+              [1, 1],
+              [1, 0],
+            ].map(([f, l]) => point(v.p, v.l + l * v.d, (f * v.w) / 2));
+            for (let i = 1; i < 4; i++) this.mark(pts[i - 1], pts[i], v.s);
+          }
+        }
+        mark(a, b, s) {
+          let seg = { a, b, s };
+          this.lines.push(seg);
+          let st = this.stages.find((t) => s <= t.exit);
+          if (st) st.lines.push(seg);
+        }
+        width(s) {
+          let w = D.road;
+          for (let [a, b, v] of [
+            [this.z0 - 3, this.z1 + 1, standard.width + D.cornerExtra],
+            [this.s0, this.s1, standard.width + D.SExtra],
+            ...[this.bay1, this.bay2].map((x) => [x - 9, x + 10, D.apron]),
+          ])
+            w = mix(w, v, clamp(1 - Math.max(a - s, s - b) / 3, 0, 1));
+          return w;
+        }
+        at(s) {
+          let a = this.path,
+            i = 0,
+            j = a.length - 1;
+          while (j - i > 1) {
+            let m = (i + j) >> 1;
+            if (a[m].s < s) i = m;
+            else j = m;
+          }
+          let p = a[i],
+            q = a[j],
+            t = (s - p.s) / (q.s - p.s);
+          return { s, x: mix(p.x, q.x, t), z: mix(p.z, q.z, t), a: mix(p.a, q.a, t) };
+        }
+        near(q, hint) {
+          let best = Infinity,
+            b;
+          for (let p of this.path) {
+            if (hint != null && Math.abs(p.s - hint) > 7) continue;
+            let d = (p.x - q.x) ** 2 + (p.z - q.z) ** 2;
+            if (d < best) {
+              best = d;
+              b = p;
+            }
+          }
+          let [l, f] = local(b, q);
+          return { s: b.s + f, l };
+        }
+      }
+
+      // Hình học tĩnh được gom theo màu để giảm số lệnh vẽ.
+      const cube = () => new T.BoxGeometry(1, 1, 1),
+        mat = (c) => new T.MeshLambertMaterial({ color: c });
+      function box(parent, c, x, y, z, w, h, d) {
+        let m = new T.Mesh(cube(), typeof c === "object" ? c : mat(c));
+        m.scale.set(w, h, d);
+        m.position.set(x, y, z);
+        parent.add(m);
+        return m;
+      }
+      function group(parent, x = 0, y = 0, z = 0) {
+        let g = new T.Group();
+        parent.add(g);
+        g.position.set(x, y, z);
+        return g;
+      }
+      function texture(w, h, draw) {
+        let c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        draw(c.getContext("2d"), w, h);
+        let t = new T.CanvasTexture(c);
+        t.anisotropy = 4;
+        return t;
+      }
+      function label(parent, text, x, y, z, w, h, bg = "#123966", color = "white", check = false) {
+        let map = texture(1024, Math.round((1024 * h) / w), (g, W, H) => {
+          g.fillStyle = bg;
+          g.fillRect(0, 0, W, H);
+          g.fillStyle = color;
+          g.font = "900 " + H * 0.55 + "px Arial";
+          g.textAlign = "center";
+          g.textBaseline = "middle";
+          g.fillText(text, W / 2, H * 0.54, W * (check ? 0.66 : 0.91));
+          if (check)
+            for (let i = 0; i < 4; i++)
+              for (let j = 0; j < 4; j++)
+                if ((i + j) % 2 === 0)
+                  for (let k of [0, W - H]) g.fillRect(k + (i * H) / 4, (j * H) / 4, H / 4 + 1, H / 4 + 1);
+        });
+        let m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map, side: T.DoubleSide }));
+        m.position.set(x, y, z);
+        parent.add(m);
+        return m;
+      }
+      function landscape(sc, c, b) {
+        let seed = 673;
+        const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+        const tau = 2 * Math.PI;
+        // Nhiễu tuần hoàn để ghép kín bầu trời và thảm cỏ.
+        const grid = Float32Array.from({length:65536},rand);
+        function noise(x,y,n) {
+          const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j;
+          const get=(a,h)=>grid[((i+a)%n)+(((j+h)&255)<<8)];
+          const mix=(a,h,t)=>a+(h-a)*t*t*(3-2*t);
+          return mix(mix(get(0,0),get(1,0),u),mix(get(0,1),get(1,1),u),v);
+        }
+        const skyMap=texture(2048,512,(g,w,h)=>{
+          const pix=g.createImageData(w,h);
+          for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+            let t=1-y/h, a=Math.min(1,Math.pow(t*1.35,.72)), f=0;
+            for(let k=16;k<=256;k*=2) f+=noise(k*x/w,k*t*.5,k)*Math.pow(16/k,.76);
+            const cloud=Math.min(1,Math.max(0,(f-1.03)*3.4))*Math.sin(Math.PI*t)**.6;
+            let i=4*(y*w+x);
+            pix.data[i]=214-154*a+(34+154*a)*cloud;
+            pix.data[i+1]=237-83*a+(14+83*a)*cloud;
+            pix.data[i+2]=248-31*a+(6+31*a)*cloud;
+            pix.data[i+3]=255;
+          }
+          g.putImageData(pix,0,0);
+        });
+        const sky=new T.Mesh(new T.SphereGeometry(295,64,24,0,tau,0,Math.PI*.51),
+          new T.MeshBasicMaterial({map:skyMap,side:T.BackSide,fog:false,depthWrite:false}));
+        sky.renderOrder=-10;
+        sky.onBeforeRender=(_r,_s,cam)=>{sky.scale.setScalar(Math.min(1,cam.far/315));sky.position.setFromMatrixPosition(cam.matrixWorld);sky.updateMatrixWorld()};
+        sky.frustumCulled=false;
+        sc.add(sky);
+        const grass=texture(512,512,(g,w,h)=>{
+          const img=g.createImageData(w,h);
+          for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+            let f=(noise(x/128,y/128,4)-.5)*26+(noise(x/16,y/16,32)-.5)*17+rand()*29;
+            img.data.set([100+f,142+f,58+f*.75,255],(y*w+x)*4);
+          }
+          g.putImageData(img,0,0);
+          for(let i=0;i<24000;i++){
+            g.fillStyle=i%2?'#e7ee793a':'#23461548';
+            g.fillRect(rand()*w,rand()*h,1,rand()*5);
+          }
+        });
+        grass.wrapS=grass.wrapT=T.RepeatWrapping;
+        grass.repeat.set(36,36);
+        const lawn=new T.Mesh(new T.PlaneGeometry(500,500),new T.MeshLambertMaterial({map:grass}));
+        lawn.rotation.x=-Math.PI/2;
+        lawn.position.set(-65,-.03,-50);
+        sc.add(lawn);
+        for(let layer=0;layer<2;layer++){
+          const geo=new T.PlaneGeometry(1,1,256,10), pos=geo.attributes.position;
+          for(let i=0;i<pos.count;i++){
+            const u=(i%257)/256,a=u*tau,v=Math.floor(i/257)/10;
+            const r=153+layer*42+v*42+noise(u*32,v*6,32)*10;
+            const height=10+layer*12+noise(u*14,layer,14)*22+noise(u*64,layer,64)*7;
+            pos.setXYZ(i,-71+r*Math.cos(a),height*Math.sin(v*3.14)-3+noise(u*96,v*8,96)*2,-53+r*Math.sin(a));
+          }
+          geo.computeVertexNormals();
+          sc.add(new T.Mesh(geo,new T.MeshLambertMaterial({side:T.DoubleSide,color:layer?0x608393:0x487963})));
+        }
+
+        // Dùng chung hình học giữa các cây và cả hai gương.
+        const batches=new Map(), tmp=new T.Object3D(), up=new T.Vector3(0,1,0);
+        function put(geo,color,x,y,z,w,h,d,angle=0,material=null){
+          tmp.position.set(x,y,z);
+          tmp.scale.set(w,h,d);
+          if(typeof angle==='number')tmp.rotation.set(0,angle,0);
+          else tmp.quaternion.copy(angle);
+          tmp.updateMatrix();
+          if(!batches.has(geo)) batches.set(geo,{material:material||mat(0xffffff),items:[]});
+          batches.get(geo).items.push([tmp.matrix.clone(),new T.Color(color)]);
+        }
+        const wood=new T.CylinderGeometry(.54,1,1,7), metal=new T.CylinderGeometry(1,1,1,10);
+        function rod(x,y,z,X,Y,Z,r,col,geo=metal){
+          const v=new T.Vector3(X-x,Y-y,Z-z),len=v.length();
+          put(geo,col,(X+x)/2,(Y+y)/2,(Z+z)/2,r,len,r,new T.Quaternion().setFromUnitVectors(up,v.normalize()));
+        }
+        const shade=new T.PlaneGeometry(2,2).rotateX(-Math.PI/2);
+        const shadowMat=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:texture(128,128,g=>{
+          const grad=g.createRadialGradient(64,64,0,64,64,64);
+          grad.addColorStop(0,'#102617ad');grad.addColorStop(.62,'#16291766');grad.addColorStop(1,'#18291800');
+          g.fillStyle=grad;g.fillRect(0,0,128,128);
+        })});
+        const shadow=(x,z,w,d)=>put(shade,0xffffff,x,-.017,z,w,1,d,.55,shadowMat);
+        const tuft=new T.PlaneGeometry(2,2);
+        const leafMat=new T.MeshBasicMaterial({side:T.DoubleSide,alphaTest:.38,map:texture(256,256,g=>{
+          for(let i=0;i<160;i++){
+            const a=rand()*tau,r=Math.sqrt(rand())*104,x=128+Math.cos(a)*r,y=128+Math.sin(a)*r;
+            const light=200-y*.54+rand()*42;
+            for(let j=0;j<38;j++){
+              let v=Math.floor(light+rand()*45);
+              g.fillStyle='rgb('+v+','+v+','+v+')';
+              g.beginPath();g.ellipse(x+rand()*34-17,y+rand()*33-16,2+rand()*3,6+rand()*3,rand()*3,0,tau);g.fill();
+            }
+          }
+        })});
+        const core=new T.IcosahedronGeometry(1,0);
+        function leaves(x,y,z,r,h,color){
+          const tilt=new T.Quaternion().setFromEuler(new T.Euler(Math.PI*.4,rand()*.6,rand()*tau));
+          put(tuft,color,x,y,z,r*.93,r*.93,1,tilt,leafMat);
+          let a=rand()*tau;
+          for(let j=0;j<3;j++){
+            const q=new T.Quaternion().setFromEuler(new T.Euler(.32+rand()*.31,a+j*1.047,0,"YXZ"));
+            put(tuft,color,x,y,z,r,h,1,q,leafMat);
+          }
+        }
+        const trees=[];
+        function tree(x,z,k){
+          trees.push({x,z});
+          const h=k*(2.6+rand()),dx=k*(rand()-.5);
+          shadow(x,z,1.3*k,1.1*k);shadow(x+1.25*k,z-.9*k,4*k,2.9*k);
+          rod(x,-.06,z,x+dx,h,z,.24*k,0x644832,wood);
+          const tint=rand()>.5?0x88be48:0x59a456;
+          for(let i=0;i<6;i++){
+            const a=i*2.4+dx,r=i===5?0:k*(1+rand()*.85);
+            const X=x+dx+Math.sin(a)*r,Z=z+Math.cos(a)*r,Y=h+k*(.32+i*.3+rand()*.65);
+            rod(x+dx*.7,h*.7,z,X,Y,Z,.112*k,0x614732,wood);
+            leaves(X,Y,Z,k*(1.45+rand()*.55),k*(1.18+rand()*.62),i<2?0x559446:tint);
+          }
+        }
+        for(let i=0;i<360;i++){
+          const x=-151+rand()*160,z=-157+rand()*208;
+          if((z>1&&x>-54)||Math.abs(x+112)<5||x>-9||trees.some(p=>Math.hypot(x-p.x,z-p.z)<7)||
+             c.extras.some(l=>l.some(p=>Math.hypot(x-p.x,z-p.z)<7))||
+             c.path.some(p=>Math.hypot(x-p.x,z-p.z)<9)||
+             c.bays.some(bay=>Math.hypot(x-bay.p.x,z-bay.p.z)<14)||
+             (z < -49 && z > -150 && x > -137 && x < -10))continue;
+          tree(x,z,.8+rand()*.55);
+        }
+        // Cụm cây thấp bên trong các đảo cỏ, chừa khoảng nhìn qua cua.
+        for(let i=0;i<310;i++){
+          const x=-144+rand()*134,z=-145+rand()*135;
+          if(Math.abs(x+112)<6||c.path.some(p=>Math.hypot(x-p.x,z-p.z)<7.6)||
+            c.extras.some(l=>l.some(p=>Math.hypot(x-p.x,z-p.z)<6.6))||
+            c.bays.some(bay=>Math.hypot(x-bay.p.x,z-bay.p.z)<14))continue;
+          shadow(x,z,2.35,1.64);
+          for(let j=-1;j<=1;j++)leaves(x+j*.84,.28,z+rand()*.55,1.12,.5+rand()*.38,j===0?0x9cc84c:0x67a743);
+        }
+        for(let z=-151;z<55;z+=10)tree(10+rand()*2,z,1+rand()*.36);
+        for(let i=0;i<96;i++){
+          const a=i*tau/96,x=-71+Math.sin(a)*106,z=-53+Math.cos(a)*126;
+          if(x>14||x<-156||z>56||z<-162)tree(x,z,1.25+rand());
+        }
+        for(let i=0;i<94;i++){
+          const x=6.1+.58*Math.sin(i*.19),z=4-i*.93;
+          shadow(x,z,1.1,.92);
+          leaves(x,.32,z,.91,.54,i%3?0x80b636:0x549939);
+          for(let j=0;j<6;j++)put(core,i%16<8?0xffbc26:0xf04e66,x-rand()*.61,.58+rand()*.22,z+rand()*.78,.095,.084,.095,rand()*3);
+        }
+        // Hàng rào thoáng, đèn cần cong và cờ vải.
+        for(const x of [-156,14]){
+          b(0xa2aaa3,x,.2,-53,.26,.4,218);
+          for(let z=-162;z<=56;z+=4)rod(x,.3,z,x,1.68,z,.073,0x57676a);
+          for(let y of [.68,1.1,1.5])rod(x,y,-162,x,y,56,.042,0x718284);
+        }
+        for(const z of [-162,56]){
+          b(0xa2aaa3,-71,.2,z,170,.4,.26);
+          for(let x=-156;x<=14;x+=4)rod(x,.3,z,x,1.68,z,.073,0x57676a);
+          for(let y of [.68,1.1,1.5])rod(-156,y,z,14,y,z,.042,0x718284);
+        }
+        const dome=new T.SphereGeometry(1,12,6);
+        for(let z=-135;z<=3;z+=15){
+          rod(-5,0,z,-5,5.1,z,.106,0x536474,wood);
+          rod(-5,0,z,-5,.55,z,.16,0x435060);
+          for(let i=0;i<8;i++){
+            let a=i*Math.PI/16,t=a+Math.PI/16;
+            rod(-3.85-1.15*Math.cos(a),5.1+1.15*Math.sin(a),z,-3.85-1.15*Math.cos(t),5.1+1.15*Math.sin(t),z,.058,0x536474);
+          }
+          put(dome,0x455664,-3.58,6.24,z,.52,.126,.22);
+          put(dome,0xffffdf,-3.58,6.18,z,.44,.1,.196);
+        }
+        const cloth=new T.PlaneGeometry(.78,2,12,12),v=cloth.attributes.position;
+        for(let i=0;i<v.count;i++)v.setZ(i,(v.getX(i)+.39)*.19*Math.sin(v.getY(i)*4+v.getX(i)*8));
+        cloth.computeVertexNormals();
+        const flagMat=new T.MeshLambertMaterial({side:T.DoubleSide});
+        for(let k of [-1,1])for(let j=0;j<5;j++){
+          const x=k*7,z=-8-j*5;
+          rod(x,0,z,x,4.46,z,.037,0xeff4fa);
+          put(cloth,j%2?0x087ccb:0xffbe15,x+k*.39,3.36,z,1,1,1,k<0?Math.PI:0,flagMat);
+        }
+        // Sảnh tròn, kính phân ô, mái đua và hành lang có cột.
+        const glass=texture(256,256,g=>{
+          const grad=g.createLinearGradient(0,0,0,256);
+          for(const [s,col] of [[0,'#214155'],[.22,'#5986a0'],[.54,'#a8d8e2'],[.58,'#47747b'],[1,'#163a48']])grad.addColorStop(s,col);
+          g.fillStyle=grad;g.fillRect(0,0,256,256);
+          g.fillStyle='#ffffff24';g.beginPath();g.moveTo(96,0);g.lineTo(155,0);g.lineTo(43,256);g.lineTo(-16,256);g.fill();
+          g.fillStyle='#244354';g.fillRect(0,0,7,256);g.fillRect(0,205,256,6);
+        });
+        glass.wrapS=T.RepeatWrapping;glass.repeat.x=32;
+        const facade=new T.MeshLambertMaterial({map:glass});
+        function hall(x,z,r,n){
+          shadow(x,z,r*1.65,r*1.55);
+          for(let i=0;i<n;i++){
+            const y=i*3.65;
+            put(metalRing,0xe1dbca,x,y+.21,z,r+1.5,.23,r+1.5);
+            put(metalRing,0x14587c,x,y+3.52,z,r+1.68,.15,r+1.68);
+            const windows=new T.Mesh(new T.CylinderGeometry(r,r,3.1,64,1,true),facade);
+            windows.position.set(x,y+1.9,z);sc.add(windows);
+            for(let j=0;j<20;j++){
+              const a=j*tau/20,X=x+Math.cos(a)*(r+1),Z=z+Math.sin(a)*(r+1);
+              rod(X,y,Z,X,y+3.5,Z,.13,0xe8e5d6);
+            }
+          }
+          const top=n*3.65;
+          put(metalRing,0xfaf3df,x,top+.2,z,r+1.85,.22,r+1.85);
+          put(roof,0x367899,x,top+1.11,z,r+1.8,.78,r+1.8);
+          put(metalRing,0xe9f2ed,x,top+1.96,z,r*.47,.12,r*.47);
+        }
+        const metalRing=new T.CylinderGeometry(1,1,2,64),roof=new T.CylinderGeometry(.37,1,2,64);
+        hall(-40,17,7,2);
+        hall(25,-19,8,2);
+        label(sc,"TRUNG TÂM SÁT HẠCH",15,5.86,-19,13.4,1.4).rotation.y=-Math.PI/2;
+        label(sc,"KHU CHỜ THI",-31.16,3.65,17,7.8,1.15).rotation.y=Math.PI/2;
+        for(const [geo,{material,items}] of batches){
+          const mesh=new T.InstancedMesh(geo,material,items.length);
+          items.forEach(([matrix,color],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color)});
+          sc.add(mesh);
+        }
+      }
+      class World {
+        constructor(c) {
+          this.c = c;
+          let sc = (this.scene = new T.Scene());
+          sc.background = new T.Color(0x97d6fb);
+          sc.fog = new T.FogExp2(0xd1e8f2, 0.006);
+          sc.add(new T.HemisphereLight(0xfffaff, 0xd3d8db, 0.86));
+          let sun = new T.DirectionalLight(0xfff4de, 0.61);
+          sun.position.set(-35, 55, 25);
+          sc.add(sun);
+          let stat = group(sc),
+            b = (...a) => box(stat, ...a),
+            at = (s, l = 0) => {
+              let p = point(c.at(s), l),
+                g = group(stat, p.x, groundHeight(p.x, p.z), p.z);
+              g.rotation.y = -p.a;
+              return g;
+            };
+
+          // Tạo mặt nhựa sần và dải lề bám theo cao độ tuyến.
+          let asphalt = texture(512, 512, (g) => {
+            g.fillStyle = "#686e76";
+            g.fillRect(0, 0, 512, 512);
+            for (let i = 0; i < 90000; i++) {
+              g.fillStyle = i % 2 ? "#ffffff14" : "#00000019";
+              g.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+            }
+          });
+          asphalt.wrapS = asphalt.wrapT = T.RepeatWrapping;
+          let positions = [],
+            uv = [],
+            push = (p) => {
+              positions.push(p.x, groundHeight(p.x, p.z), p.z);
+              uv.push(p.x / 6, p.z / 6);
+            };
+          for (let i = 1; i < c.path.length; i++) {
+            let a = c.path[i - 1],
+              d = c.path[i],
+              edge = (p, k) => point(p, k * (c.width(p.s) / 2 + D.margin)),
+              A = edge(a, -1),
+              B = edge(a, 1),
+              C = edge(d, 1),
+              E = edge(d, -1);
+            [A, B, C, A, C, E].forEach(push);
+            for (let k of [-1, 1]) {
+              if (
+                (k === 1 && c.bays.some((v) => Math.abs(a.s - v.s) < v.w / 2 + 0.6)) ||
+                c.isCross(a.s) ||
+                Math.abs(a.s - c.rail) < 1.6
+              )
+                continue;
+              let m = k === 1 ? B : A,
+                n = k === 1 ? C : E;
+              this.segment(
+                stat,
+                m,
+                n,
+                D.curbWidth,
+                D.curb,
+                Math.floor((a.s + 12) / 1.5) % 2 ? 0xe84a39 : 0xf6f5e9,
+                0,
+              );
+            }
+          }
+          let geo = new T.BufferGeometry();
+          geo.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+          geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+          geo.computeVertexNormals();
+          stat.add(new T.Mesh(geo, new T.MeshLambertMaterial({ map: asphalt, side: T.DoubleSide })));
+          for (let l of c.lines) this.segment(stat, l.a, l.b, D.line, 0.012, 0xffffff, 0.009);
+          let bar = (s, w = c.width(s), depth = 0.18, col = 0xffffff, l = 0, parent=stat) => {
+            let p = c.at(s);
+            this.segment(parent, point(p, l - w / 2), point(p, l + w / 2), depth, 0.012, col, 0.016);
+          };
+          for (let st of c.stages) if (st.stop != null) bar(st.stop);
+          // Cọc ngang tầm mắt. Khi thẳng xe, tâm cọc trùng hướng nhìn bên ở khoảng dừng mục tiêu.
+          const guides=group(sc);
+          this.alignStops=()=>{
+          guides.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});
+          guides.clear();
+          for (const stop of c.stopMarks) {
+            const pitch = stop === K.ramp + D.hillStop ? Math.atan(D.grade) : 0;
+            const offset =
+              (D.base + D.car) / 2 - K.view.eye * Math.cos(pitch) + K.view.eyeHeight * Math.sin(pitch);
+            const s = stop - K.view.targetGap - offset;
+            for (const side of [-1, 1]) {
+              const l = side * (c.width(s) / 2 + 0.32);
+              let post = at(s, l); guides.add(post);
+              box(post, 0x142237, 0, 0.14, 0, 0.23, 0.28, 0.23);
+              box(post, 0xffbe00, 0, 0.78, 0, 0.145, 1.25, 0.145);
+              for (let h of [0.45, 0.76, 1.07]) box(post, 0x162032, 0, h, 0, 0.154, 0.13, 0.154);
+              box(post, 0xffcc13, 0, 1.42, 0, 0.25, 0.3, 0.25);
+              box(post, 0xfdfcf4, 0, 1.42, 0, 0.26, 0.08, 0.26);
+              bar(s, 0.73, 0.19, 0xffbd00, side * (c.width(s) / 2 - 0.37),guides);
+              bar(s - 0.42, 0.14, 0.7, 0xffbd00, side * (c.width(s) / 2 - 0.48),guides);
+            }
+          }
+          };
+          this.alignStops();
+          for (let j = -6; j <= 6; j++) bar(K.walk + D.gap + D.zebra / 2, 0.2, D.zebra, 0xffffff, j * 0.38);
+          for (let k of [1])
+            for (let e of [-1, 1])
+              bar(
+                K.tracks + D.stripLen / 2,
+                0.045,
+                D.stripLen,
+                0xffdf55,
+                (k * D.track) / 2 + (e * D.strip) / 2,
+              );
+          for (let v of c.bays) {
+            let g = at(v.s, v.l + v.d / 2);
+            box(g, 0x596678, 0, -0.041, 0, v.d + 0.45, 0.08, v.w + 0.55);
+            let txt = label(g, "P", 0, 0.013, 0, 1, 1, "#2274c4");
+            txt.rotation.x = -Math.PI / 2;
+            for (let z of [-1, 1]) box(g, 0xdedcd0, 0, 0.07, z * (v.w / 2 + 0.25), v.d, 0.14, 0.15);
+            box(g, 0xdedcd0, v.d / 2 + 0.25, 0.07, 0, 0.15, 0.14, v.w + 0.5);
+            bar(v.zone[1], D.apron, 0.1, 0xffcd33);
+          }
+          for (let s of [c.fast + D.speedLen / 2, c.fast + D.speedLen]) bar(s, D.road, 0.18, 0xffd23b);
+          // Biển chỉ dẫn, cổng và mũi tên
+          for (let [i, st] of c.stages.entries()) {
+            let s = [
+                K.start,
+                K.walk - 6,
+                K.ramp,
+                K.tracks,
+                c.light - 6,
+                c.s0,
+                c.bay1 - 7,
+                c.rail - 9,
+                c.fast,
+                c.bay2 - 7,
+                c.stages[10].exit,
+              ][i],
+              g = at(s);
+            if (i === 0 || i === 10) {
+              for (let k of [-1, 1]) {
+                box(g, 0x16385a, 3.3 * k, 2, 0, 0.23, 4, 0.31);
+                box(g, 0xe7e8e0, 3.3 * k, 0.38, 0, 0.58, 0.76, 0.58);
+              }
+              box(g, 0x12355d, 0, 4.15, 0, 7.1, 1.12, 0.35);
+              label(g, i ? "KẾT THÚC" : "XUẤT PHÁT", 0, 4.17, 0.19, 6.88, 1, "#12355d", "white", true);
+              box(g, 0xffc822, 0, 3.55, 0, 7.1, 0.095, 0.36);
+              for (let j = 0; j < 20; j++)
+                bar(s + 0.22, 0.25, 0.26, j % 2 ? 0xffffff : 0x202738, (j - 9.5) * 0.25);
+            }
+            let pole = at(s + (i === 0 ? 5 : 0), c.width(s) / 2 + 2.85);
+            box(pole, 0x768594, 0, 1, 0, 0.09, 2, 0.09);
+            box(pole, 0xe8eff4, 0, 2.1, 0, 2.86, 0.85, 0.1);
+            label(pole, "BÀI " + (i + 1), 0, 2.29, 0.06, 2.8, 0.41, "#1164a3", "#ffdf45");
+            label(pole, names[i].toUpperCase(), 0, 1.9, 0.06, 2.8, 0.38, "#1164a3");
+          }
+          for (let s = 13; s < c.total - 6; s += 11) {
+            if (
+              c.stages.some((t) => t.stop && Math.abs(t.stop - s) < 4) ||
+              c.isCross(s) ||
+              (s > K.tracks - 2 && s < K.tracks + D.stripLen)
+            )
+              continue;
+            let g = at(s);
+            box(g, 0xe7edeb, 0, 0.022, 0, 0.13, 0.01, 1.3);
+            for (let k of [-1, 1])
+              box(g, 0xe7edeb, k * 0.19, 0.023, -0.43, 0.13, 0.01, 0.67).rotation.y = k * 0.67;
+          }
+          for (const lane of c.extras) {
+            for (let j = 1; j < lane.length; j++) {
+              let a = lane[j - 1],
+                z = lane[j],
+                h = Math.atan2(z.x - a.x, a.z - z.z);
+              this.segment(stat, a, z, 5, 0.018, 0x58636e, -0.023);
+              for (let k of [-1, 1])
+                this.segment(
+                  stat,
+                  point({ ...a, a: h }, 2.35 * k),
+                  point({ ...z, a: h }, 2.35 * k),
+                  0.09,
+                  0.012,
+                  0xc9d1c8,
+                  0,
+                );
+            }
+          }
+          for (let pos of [K.tracks - 4, c.s0 - 3, c.bay1 - 9, c.bay2 - 9]) {
+            let g = at(pos, -c.width(pos) / 2 - 0.8);
+            box(g, 0x354e61, 0, 1, 0, 0.06, 2, 0.06);
+            label(g, "B", 0, 2, 0.05, 1, 1, "#175aab");
+          }
+          // Bốn hướng dùng chung một giao lộ, mỗi hướng có vạch và cụm đèn riêng.
+          b(0x676f78, -84, -0.064, -42, 13, 0.12, 13);
+          this.lamps = [];
+          for (const q of c.crossings) {
+            if (q.index) bar(q.stop);
+            for (let k = -5; k <= 5; k++) bar(q.stop + 1.8, 0.22, 1.9, 0xf5f6ee, k * 0.44);
+            let traffic = at(q.stop + 0.1, 3.45);
+            box(traffic, 0x263540, 0, 2, 0, 0.13, 4, 0.13);
+            box(traffic, 0x19242f, 0, 3.55, 0, 0.65, 1.85, 0.4);
+            this.lamps.push(
+              ...[0xff2121, 0xffbf00, 0x28fa76].map((color, i) => {
+                let m = new T.Mesh(new T.SphereGeometry(0.235, 14, 10), new T.MeshBasicMaterial({ color }));
+                m.position.set(0, 4.13 - i * 0.58, 0.21);
+                traffic.add(m);
+                return m;
+              }),
+            );
+          }
+          let rail = at(c.rail);
+          for (let j = -35; j <= 35; j++) box(rail, 0x694f39, j, 0.008, -0.7, 0.23, 0.035, 2.35);
+          for (let j of [0, -D.railTrack]) box(rail, 0x353a43, 0, 0.052, j, 72, 0.07, 0.095);
+          box(rail, 0xe93521, 3.3, 1, 3, 0.22, 2, 0.22);
+          this.flash = box(rail, new T.MeshBasicMaterial({ color: 0xff2111 }), 3.3, 2.1, 3, 0.36, 0.36, 0.3);
+          this.arm = group(rail, 3.3, 1.2, 3);
+          for (let j = 0; j < 10; j++)
+            box(this.arm, j % 2 ? 0xe63121 : 0xffffff, -0.21 - j * 0.42, 0, 0, 0.42, 0.14, 0.14);
+          this.train = group(rail);
+          for (let j = 0; j < 3; j++) {
+            let x = j * 7;
+            box(this.train, 0x1977a6, x, 1.65, -0.7, 6.8, 2.5, 2.4);
+            box(this.train, 0xffcc3a, x, 1.35, -0.7, 6.82, 0.35, 2.42);
+            for (let h = -2; h <= 2; h++) box(this.train, 0x213648, x + h, 2.15, -0.7, 0.86, 0.8, 2.45);
+            for (let k of [-2, 2]) box(this.train, 0x293038, x + k, 0.37, -0.7, 1, 0.58, 2.1);
+          }
+          landscape(sc,c,b);
+          const solid=(geo,col,x,y,z)=>{
+            const m=new T.Mesh(geo,mat(col));
+            m.position.set(x,y,z);
+            stat.add(m);
+          };
+          // Bãi xe chờ thi nối với vạch đích và khu xuất phát.
+          b(0x606b78, -14, -0.057, 20, 34, 0.1, 44);
+          for (let i = 0; i <= 7; i++) b(0xffffff, -27, 0.01, 6 + i * 3, 6, 0.02, 0.09);
+          for (let k of [-1, 1])
+            for (let s of [-3, 1, 5, 12, 16]) {
+              let x = k * 3.45;
+              b(0x343941, x, 0.05, -s, 0.44, 0.1, 0.44);
+              solid(new T.CylinderGeometry(0.045, 0.19, 0.59, 10), 0xff641d, x, 0.39, -s, 1, 1, 1);
+              solid(new T.CylinderGeometry(0.095, 0.13, 0.13, 10), 0xffffff, x, 0.43, -s, 1, 1, 1);
+            }
+          this.guideMarks = Array.from({ length: 7 }, () => {
+            const g = group(sc);
+            for (const k of [-1, 1])
+              box(
+                g,
+                new T.MeshBasicMaterial({ color: 0xffdc3d }),
+                k * 0.23,
+                0.065,
+                0,
+                0.15,
+                0.017,
+                0.76,
+              ).rotation.y = k * 0.74;
+            return g;
+          });
+          // Gom các khối tĩnh, giữ riêng vật chuyển động.
+          stat.updateMatrixWorld(true);
+          let batches = new Map(),
+            drop = [];
+          stat.traverse((m) => {
+            if (
+              !m.isMesh ||
+              m.material.map ||
+              m === this.flash ||
+              this.lamps.includes(m) ||
+              m.parent === this.arm ||
+              m.parent === this.train
+            )
+              return;
+            let key =
+              m.geometry.type +
+              m.material.color.getHexString() +
+              (m.geometry.type === "CylinderGeometry" ? m.geometry.parameters.height : "");
+            if (!batches.has(key)) batches.set(key, []);
+            batches.get(key).push(m);
+            drop.push(m);
+          });
+          for (let arr of batches.values()) {
+            let m = new T.InstancedMesh(arr[0].geometry, arr[0].material, arr.length);
+            arr.forEach((q, i) => m.setMatrixAt(i, q.matrixWorld));
+            sc.add(m);
+          }
+          for (let m of drop) m.removeFromParent ? m.removeFromParent() : m.parent.remove(m);
+        }
+        segment(g, a, b, w, h, col, y) {
+          let ya = groundHeight(a.x, a.z),
+            yb = groundHeight(b.x, b.z),
+            l = Math.hypot(b.x - a.x, b.z - a.z);
+          let m = box(
+            g,
+            col,
+            (a.x + b.x) / 2,
+            (ya + yb) / 2 + y + h / 2,
+            (a.z + b.z) / 2,
+            w,
+            h,
+            Math.hypot(l, yb - ya) + 0.007,
+          );
+          m.rotation.order = "YXZ";
+          m.rotation.y = Math.atan2(b.x - a.x, b.z - a.z);
+          m.rotation.x = -Math.atan2(yb - ya, l);
+        }
+        arrows(front) {
+          this.guideMarks.forEach((m, i) => {
+            const s = Math.floor(front / 4) * 4 + 4 + i * 4,
+              p = this.c.at(s);
+            m.visible =
+              s < this.c.stages[10].exit &&
+              s > front + 0.5 &&
+              !(s > K.tracks - 1 && s < K.tracks + D.stripLen + 1);
+            m.position.set(p.x, groundHeight(p.x, p.z), p.z);
+            m.rotation.y = -p.a;
+          });
+        }
+        update(t, front = 0) {
+          let phase = K.green + K.amber + 1;
+          const color = (i) => {
+            let f = (t + (i % 2) * phase) % (phase * 2);
+            return f < K.green ? 2 : f < K.green + K.amber ? 1 : 0;
+          };
+          this.approach = this.c.crossings.find((q) => front <= q.exit && front >= q.stop - 24);
+          this.color = color(this.approach?.index || 0);
+          this.red = this.color === 0;
+          this.lamps.forEach((m, i) =>
+            m.material.color.set(
+              i % 3 === color(Math.floor(i / 3)) ? [0xff2222, 0xffbf00, 0x21ff6b][i % 3] : 0x323939,
+            ),
+          );
+          let u = t % K.trainPeriod;
+          this.warn = u < 9;
+          this.flash.visible = this.warn && t % 1 < 0.5;
+          this.arm.rotation.z = -1.5 * clamp(Math.max(1 - u, u - 8), 0, 1);
+          this.train.position.x = 30 - (u - 2) * 14;
+          this.train.visible = u > 1 && u < 8;
+        }
+      }
+
+      class Audio {
+        constructor() {
+          this.enabled = true;
+        }
+        init() {
+          if (!window.AudioContext) return;
+          if (!this.ctx) {
+            let c = (this.ctx = new AudioContext());
+            this.out = c.createGain();
+            this.out.connect(c.destination);
+            this.motor = c.createOscillator();
+            this.vol = c.createGain();
+            this.vol.gain.value = 0;
+            this.motor.type = "triangle";
+            this.motor.connect(this.vol).connect(this.out);
+            this.motor.start();
+          }
+          this.ctx.resume();
+        }
+        tone(hz, d = 0.12, power = 0.08, type = "sine", delay = 0) {
+          let c = this.ctx;
+          if (!c || !this.enabled) return;
+          let t = c.currentTime + delay,
+            o = c.createOscillator(),
+            v = c.createGain();
+          o.type = type;
+          o.frequency.value = hz;
+          v.gain.setValueAtTime(power, t);
+          v.gain.exponentialRampToValueAtTime(0.0001, t + d);
+          o.connect(v).connect(this.out);
+          o.start(t);
+          o.stop(t + d);
+        }
+        say(msg) {
+          if (!window.speechSynthesis || !this.enabled) return;
+          speechSynthesis.cancel();
+          let voice = speechSynthesis.getVoices().find((v) => v.lang.startsWith("vi"));
+          if (!voice) return;
+          let u = new SpeechSynthesisUtterance(msg);
+          u.voice = voice;
+          u.lang = "vi-VN";
+          speechSynthesis.speak(u);
+        }
+        update(v, t, pause) {
+          if (!this.ctx) return;
+          this.out.gain.value = this.enabled && !pause ? 1 : 0;
+          this.vol.gain.value = v.on ? 0.075 : 0;
+          this.motor.frequency.value = 33 + v.rpm / 19;
+          let blink = Math.floor(t * K.blink * 2);
+          if (blink !== this.tick && (v.signal || v.hazard)) this.tone(blink % 2 ? 560 : 840, 0.065);
+          this.tick = blink;
+        }
+      }
+      class Input {
+        constructor(app) {
+          this.app = app;
+          this.keyboard = new Map();
+          this.pointers = new Map();
+          this.held = {};
+          window.addEventListener("keydown", (e) => {
+            if($("garage").open){
+              if(e.code==="KeyJ"&&!e.repeat)$("garage").close();
+              return;
+            }
+            let k = e.code;
+            if (
+              e.target.closest?.("button,[role=button],a") &&
+              ["Enter", "Space"].includes(k) &&
+              e.target.matches(":focus-visible")
+            ) {
+              if (e.target.matches("button[data-key]")) {
+                e.preventDefault();
+                k = e.target.dataset.key;
+              } else if (k === "Enter" || e.target.matches("a")) return;
+            }
+            if (k === "Space" || k.startsWith("Arrow") || ["F2", "F3"].includes(k)) e.preventDefault();
+            if (e.repeat) return;
+            this.keyboard.set(e.code, k);
+            this.held[k] = true;
+            app.audio.init();
+            app.key(k);
+          });
+          window.addEventListener("keyup", (e) => {
+            const k = this.keyboard.get(e.code) || e.code;
+            this.keyboard.delete(e.code);
+            this.release(k);
+          });
+          window.addEventListener("blur", () => {
+            this.clear();
+            if (!app.mapOpen && app.ex.state !== "idle" && !app.paused && !app.ex.done) app.pause();
+          });
+        }
+        clear() {
+          this.held = {};
+          this.keyboard.clear();
+          this.pointers.clear();
+        }
+        release(k) {
+          if (![...this.pointers.values(), ...this.keyboard.values()].includes(k)) delete this.held[k];
+        }
+        bind(button, k) {
+          button.oncontextmenu = (e) => e.preventDefault();
+          button.onpointerdown = (e) => {
+            if (e.button !== 0 || this.app.paused || this.app.mapOpen || this.app.ex.done) return;
+            e.preventDefault();
+            button.setPointerCapture(e.pointerId);
+            this.pointers.set(e.pointerId, k);
+            this.held[k] = true;
+            this.app.audio.init();
+            this.app.key(k);
+          };
+          button.onpointerup =
+            button.onpointercancel =
+            button.onlostpointercapture =
+              (e) => {
+                this.pointers.delete(e.pointerId);
+                this.release(k);
+              };
+          button.onclick = (e) => {
+            if (e.detail === 0 && e.pointerType !== "touch" && !this.held[k]) {
+              this.app.audio.init();
+              this.app.key(k);
+            }
+          };
+          if (k === "Space")
+            button.onwheel = (e) => {
+              e.preventDefault();
+              if (!this.held.Space || !e.deltaY) return;
+              let now = performance.now();
+              if (now < (this.nextWheel || 0)) return;
+              this.nextWheel = now + 140;
+              this.app.key(e.deltaY > 0 ? "ArrowDown" : "ArrowUp");
+            };
+        }
+      }
+      class Vehicle {
+        constructor(scene) {
+          this.root = group(scene);
+          // Vios G CVT. Gốc thân xe ở giữa hai trục, đầu xe nằm về phía -Z.
+          const g = (this.body = group(this.root, 0, 0, -D.base / 2));
+          const paint = new T.MeshPhongMaterial({
+            color: model.color,
+            specular: 0x747d88,
+            shininess: 38,
+            side: T.DoubleSide,
+          });
+          const dark = 0x101a24,
+            chrome = 0xbac6cd;
+          const metal = new T.MeshPhongMaterial({
+            color: chrome,
+            specular: 0xffffff,
+            shininess: 48,
+            side: T.DoubleSide,
+          });
+          const glass = new T.MeshPhongMaterial({
+            color: 0x1a3243,
+            specular: 0x445663,
+            shininess: 12,
+            side: T.DoubleSide,
+          });
+          const black = new T.MeshPhongMaterial({ color: dark, side: T.DoubleSide });
+          const lit = (color) => new T.MeshBasicMaterial({ color, side: T.DoubleSide });
+          const b = (...args) => box(g, ...args);
+          this.rubber = [];
+          this.lights = [];
+          this.brakes = [];
+          this.reverse = [];
+          this.sideGlass = [];
+          const shell = (this.shell = group(g));
+          const mesh = (parent, material, pts, idx) => {
+            let geo = new T.BufferGeometry();
+            geo.setAttribute("position", new T.Float32BufferAttribute(pts.flat(), 3));
+            geo.setIndex(idx);
+            geo.computeVertexNormals();
+            const o = new T.Mesh(geo, material);
+            parent.add(o);
+            return o;
+          };
+          function patch(parent, material, pts) {
+            let index = [];
+            for (let i = 2; i < pts.length; i++) index.push(0, i - 1, i);
+            return mesh(parent, material, pts, index);
+          }
+          function loft(parent, material, rows) {
+            let idx = [],
+              n = rows[0].length;
+            for (let i = 1; i < rows.length; i++)
+              for (let j = 1; j < n; j++) {
+                let k = (i - 1) * n + j - 1;
+                idx.push(k, k + n, k + 1, k + 1, k + n, k + n + 1);
+              }
+            return mesh(parent, material, rows.flat(), idx);
+          }
+          function trim(parent, m, r, pts, soft = false) {
+            const path = pts.map((p) => new T.Vector3(...p));
+            const curve = soft ? new T.CatmullRomCurve3(path) : new T.CurvePath();
+            if (!soft) for (let j = 1; j < path.length; j++) curve.add(new T.LineCurve3(path[j - 1], path[j]));
+            let o = new T.Mesh(new T.TubeGeometry(curve, Math.max(8, pts.length * 4), r, 6, false), m);
+            parent.add(o);
+            return o;
+          }
+          const oval = (parent, m, x, y, z, w, h, d) => {
+            let o = new T.Mesh(new T.SphereGeometry(1, 24, 14), m);
+            o.scale.set(w, h, d);
+            o.position.set(x, y, z);
+            parent.add(o);
+            return o;
+          };
+          const badge = (parent, x, y, z, scale, front = false) => {
+            const base = group(parent, x, y, z);
+            if (front) base.rotation.y = Math.PI;
+            base.scale.setScalar(scale);
+            oval(base, black, 0, 0, 0, 0.082, 0.053, 0.009);
+            for (let [cy, w, h] of [
+              [0, 0.08, 0.052],
+              [0, 0.019, 0.042],
+              [0.018, 0.06, 0.018],
+            ]) {
+              const pts = Array.from({ length: 25 }, (_, i) => [
+                w * Math.cos((i * Math.PI) / 12),
+                cy + h * Math.sin((i * Math.PI) / 12),
+                0.012,
+              ]);
+              trim(base, metal, 0.0048, pts);
+            }
+          };
+          let shadow = texture(128, 256, (ctx) => {
+            ctx.scale(1, 2);
+            let q = ctx.createRadialGradient(64, 64, 23, 64, 64, 64);
+            q.addColorStop(0, "#07121cdd");
+            q.addColorStop(0.5, "#0815229c");
+            q.addColorStop(1, "#08152200");
+            ctx.fillStyle = q;
+            ctx.fillRect(0, 0, 128, 128);
+          });
+          let sh = new T.Mesh(
+            new T.PlaneGeometry(D.width*1.85,D.car*1.5),
+            new T.MeshBasicMaterial({ map: shadow, transparent: true, depthWrite: false }),
+          );
+          sh.rotation.x = -Math.PI / 2;
+          sh.position.y = 0.048;
+          g.add(sh);
+          const end = D.car / 2,
+            ax = D.base / 2;
+          if(model.id){
+            const id=model.id, sedan=model.type==="Sedan", mini=id===1, suv=["SUV","MPV","Mini SUV"].includes(model.type);
+            const w=D.width/2,H=D.height,R=D.wheelRadius, belt=.65*H, floor=suv?.19:.138;
+            const front=-(mini?.54:id===6?.37:id===9?.59:.49)*end;
+            const rear=(sedan?.73:.965)*end;
+            const roofF=front+(mini?.19:id===9?.78:sedan?.68:.54);
+            const roofR=rear-(sedan?(id===6?.94:.75):mini?.13:id===7?.46:.28);
+            const top=mini?.93:suv?.855:.802;
+            const caps=mini||id===7?black:paint;
+            const arch=R+.038;
+            const zs=[-end,-end+.08,-end+.23,front,0,rear,end-.19,end-.07,end];
+            for(const s of [-1,1])for(let n=0;n<=26;n++)zs.push(s*ax+arch*Math.cos(n*Math.PI/26));
+            for(const a of [-1,1])for(const k of [-1,1])zs.push(a*ax+k*(arch+.012));
+            const levels=[...new Set(zs)].sort((a,b)=>a-b);
+            function profile(z){
+              const d=end-Math.abs(z),curve=Math.max(0,1-d/.32)**2;
+              const x=w-(mini?.064:.135)*curve;
+              const y=belt-(z<front?(front-z)/(front+end)*(mini?.038:id===6?.239:.16):z>rear?.054*(z-rear)/(end-rear):0);
+              const gap=Math.abs(Math.abs(z)-ax);
+              const bottom=gap<=arch+.00001?R+Math.sqrt(Math.max(0,arch**2-gap**2)):floor;
+              return {x,y,bottom};
+            }
+            const deck=z=>{
+              const {x,y}=profile(z);
+              return [[-x*.969,y,z],[-x*.78,y+.027,z],[0,y+.044,z],[x*.78,y+.027,z],[x*.969,y,z]];
+            };
+            loft(g,paint,levels.map(deck));
+            for(const k of [-1,1]){
+              loft(g,paint,levels.map(z=>{
+                const {x,y,bottom}=profile(z),u=k*x;
+                return [[u*.969,y,z],[u,y-.085,z],[u*.995,bottom+(y-bottom)*.46,z],[u*.978,bottom,z],[u*.76,bottom,z]];
+              }));
+              for(const s of [-1,1]){
+                const arc=Array.from({length:23},(_,i)=>[k*w*.983,R+arch*Math.sin(i*Math.PI/22),s*ax+arch*Math.cos(i*Math.PI/22)]);
+                trim(g,suv?black:paint,suv?.038:.018,arc);
+              }
+              trim(g,suv?black:metal,suv?.055:.021,[[k*w*.959,floor+.045,-ax+arch],[k*w*.959,floor+.045,ax-arch]]);
+              const decal=label(g,"SÁT HẠCH",k*(w+.006),belt-.28,mini?-.051:-.38,mini?.52:.68,.198,"#1758a0");
+              decal.rotation.y=k*Math.PI/2;
+              trim(g,paint,.013,[[k*w*.996,belt-.15,front],[k*w,belt-.19,0],[k*w*.995,belt-.146,rear-.18]]);
+              const A=[k*w*.96,belt+.01,front],B=[k*w*top,H-.048,roofF],C=[k*w*top,H-.048,roofR],E=[k*w*.96,belt+.01,rear];
+              patch(shell,glass,[A,B,C,E]);
+              trim(g,caps,mini?.049:.034,[A,B,C]);
+              trim(g,mini?black:paint,mini?.064:sedan?.081:.057,[C,E]);
+              trim(g,mini?black:metal,.014,[A,E]);
+              const pillar=(p,d)=>trim(g,black,d,[[k*w*.96,belt,p],[k*w*top,H-.05,p-.04]]);
+              const mid=mini?.42:.13;
+              pillar(mid,.043);
+              if(!sedan&&!mini)pillar(roofR-.24,.043);
+              for(const p of mini?[mid]:[mid,Math.min(ax+.07,rear-.17)]){
+                trim(g,black,.005,[[k*w,belt-.07,p],[k*w*.996,belt-.26,p],[k*w*.984,Math.abs(p)>ax-arch?R*2+.05:floor+.07,p-.13]]);
+                oval(g,mini?black:metal,k*w,belt-.141,p-.163,.023,.024,.09);
+              }
+              if(suv&&!mini)trim(g,metal,.025,[[k*w*.77,H-.03,roofF],[k*w*.77,H+.034,roofF+.19],[k*w*.77,H+.034,roofR-.15],[k*w*.77,H-.03,roofR]]);
+            }
+            for(const [lower,upper] of [[front,roofF],[rear,roofR]]){
+              loft(shell,glass,[[[-w*.96,belt,lower],[0,belt+.031,lower],[w*.96,belt,lower]],
+                [[-w*top,H-.048,upper],[0,H-.012,upper],[w*top,H-.048,upper]]]);
+            }
+            for(let j=1;j<=7;j++){
+              const t=j/9, y=mix(belt,H-.048,t),z=mix(rear,roofR,t)+.006;
+              const q=w*mix(.84,top-.08,t);
+              trim(shell,black,.0028,[[-q,y+.005,z],[0,y+.034,z],[q,y+.005,z]]);
+            }
+            loft(g,caps,[roofF,(roofF+roofR)/2,roofR].map(z=>[[-w*top,H-.048,z],[-w*.64,H-.009,z],[0,H,z],[w*.64,H-.009,z],[w*top,H-.048,z]]));
+            if(!sedan)b(caps,0,H-.039,roofR+.058,w*1.78,.057,.17);
+            b(black,0,floor+.058,0,1.53*w,.1,2*end-.14);
+            for(const s of [-1,1]){
+              const z=s*end,{x,y}=profile(z);
+              loft(g,paint,[deck(z),deck(z).map(([X])=>[X/.969,y-.085,z]),
+                deck(z).map(([X])=>[X*1.024,floor+.46*(y-floor),z]),deck(z).map(([X])=>[X*1.009,floor,z])]);
+              b(suv?black:paint,0,floor+.075,z,x*1.93,.15,.066);
+              b(black,0,floor+.185,z+s*.006,x*1.68,.07,.023);
+              if(s<0){
+                b(black,0,y*.62,z-.009,x*(mini?1.8:id===2?1.62:1.16),y*.38,.027);
+                for(let j=0;j<4;j++)b(mat(0x445262),0,y*(.48+j*.076),z-.024,x*1.07,.009,.009);
+              }
+              const Y=y-(s>0?.116:.061);
+              for(const k of [-1,1]){
+                if(s>0){
+                  trim(g,black,.005,[[k*x*.72,y+.018,z+.006],[k*x*.72,Y-.152,z+.006],[k*x*.58,.38,z+.006],[-k*x*.58,.38,z+.006]]);
+                  trim(g,suv?metal:paint,.021,[[0,.36,z+.008],[k*x*.74,.36,z+.008],[k*x*.965,.341,z-.005],[k*w*.964,.33,z-.23]]);
+                  b(lit(0x9e1521),k*x*.78,.297,z+.034,.142,.029,.018);
+                  if([2,5,6,10].includes(id))oval(g,black,k*x*.725,.201,z+.037,.076,.033,.021);
+                }
+                const tail={
+                  1:[[.55,0],[.94,0],[.99,.016]],
+                  2:[[.25,.003],[.57,.018],[.93,.045],[.79,-.042],[.57,-.043]],
+                  3:[[.56,-.036],[.68,.025],[.935,.018],[.902,-.064],[.66,-.066]],
+                  4:[[.69,.069],[.92,.04],[.92,-.089],[.72,-.133]],
+                  5:[[.34,-.045],[.93,.021],[.84,-.081],[.58,-.079]],
+                  6:[[.41,-.053],[.72,-.01],[.95,.019]],
+                  7:[[.19,-.036],[.59,.014],[.94,.036]],
+                  8:[[.31,-.064],[.53,.018],[.95,.024],[.79,-.061],[.51,-.061]],
+                  9:[[.51,-.03],[.91,-.03],[.91,.025]],
+                  10:[[.23,-.03],[.78,.028],[.95,.029],[.87,-.023]]
+                };
+                const path=s>0?[...tail[id].map(([a,h])=>[k*x*a,Y+h,z+.025]),[k*x*.957,Y,z+.022],[k*w*.979,Y+.024,z-.094],[k*w*.996,Y+.04,z-.21]]:[[k*x*.32,Y-.04,z+s*.023],[k*x*.79,Y,z+s*.025],[k*x*.964,Y+.014,z+s*.009],[k*w*.993,Y+.048,z-s*.22]];
+                if(mini&&s<0)oval(g,lit(0xfffddd),k*x*.69,Y-.08,z-.03,.102,.102,.03);
+                else{
+                  trim(g,black,.057,path);
+                  const lamp=trim(g,lit(s>0?0xa71929:0xffffff),s>0?(id===6?.021:.031):.028,path.map(([u,v,l])=>[u,v,l+s*.034]));
+                  if(s>0)this.brakes.push(lamp);
+                }
+                if(s>0){
+                  this.reverse.push(b(lit(0xffffff),k*x*.59,Y-.108,z+.027,.128,.027,.023));
+                  if(id===6){
+                    for(const a of [.51,.758]){
+                      oval(g,black,k*x*a,Y-.047,z+.062,.078,.073,.018);
+                      const circle=new T.Mesh(new T.TorusGeometry(.048,.012,6,24),lit(0xb42129));
+                      circle.position.set(k*x*a,Y-.047,z+.112);
+                      g.add(circle);this.brakes.push(circle);
+                    }
+                  }
+                  if(id===9||id===4){
+                    this.brakes.push(trim(g,lit(0xd62028),.032,[[k*x*.9,Y,z+.04],[k*w*.927,belt+.033,rear+.031],[k*w*.866,H-.19,roofR+.146]]));
+                  }
+                  if(id===9){
+                    this.brakes.push(trim(g,lit(0xb02826),.043,[[k*x*.85,Y,z+.03],[k*x*.85,Y-.134,z+.03],[k*x*.85,Y-.233,z+.03]]));
+                  }
+                }
+                this.lights.push({k,lamp:b(lit(0xffae00),k*x*.827,Y-(mini&&s<0?.22:.08),z+s*.029,.103,.035,.034)});
+                if(model.brand==="VinFast")trim(g,metal,.019,[[0,Y-.117,z+s*.062],[k*x*.17,Y,z+s*.062],[k*x*.56,Y,z+s*.064]]);
+              }
+              if(s>0){
+                if(id===2||id===8||id===10)badge(g,0,Y+.073,z+.035,.61);
+                if([2,7,8].includes(id))b(black,0,Y-.027,z+.016,x*1.42,.089,.022);
+                label(g,model.name.toUpperCase(),0,Y-.03,z+.039,mini?.22:.38,.074,"#152332","#eef4ff");
+                this.brakes.push(b(lit(0xff2222),0,H-.049,roofR+.15,.34,.028,.014));
+              }else if(model.brand==="Toyota")badge(g,0,Y-.07,z-.04,1,true);
+            }
+          } else {
+          // Mặt cắt dọc theo thân, biên hốc bánh bám đường tròn của lốp.
+          const stations = [
+            [-end, 0.634, 0.724],
+            [-2.17, 0.734, 0.767],
+            [-2.05, 0.811, 0.797],
+            [-1.85, 0.847, 0.817],
+            [-1.28, 0.865, 0.89],
+            [-0.94, 0.86, 0.929],
+            [0, 0.859, 0.965],
+            [1.27, 0.865, 1.01],
+            [1.7, 0.854, 0.995],
+            [2.03, 0.838, 0.98],
+            [2.16, 0.773, 0.961],
+            [end, 0.66, 0.936],
+          ];
+          function profile(z) {
+            let j = 1;
+            while (j < stations.length - 1 && stations[j][0] < z) j++;
+            let a = stations[j - 1],
+              d = stations[j],
+              t = clamp((z - a[0]) / (d[0] - a[0]), 0, 1);
+            return [mix(a[1], d[1], t), mix(a[2], d[2], t)];
+          }
+          const zs = stations.map((a) => a[0]);
+          for (let k of [-1, 1]) {
+            for (let i = 0; i <= 26; i++) zs.push(k * ax + 0.348 * Math.cos((i * Math.PI) / 26));
+            zs.push(k * ax - 0.35, k * ax + 0.35);
+          }
+          zs.sort((a, b) => a - b);
+          const cut = (z) => {
+            let d = Math.abs(Math.abs(z) - ax);
+            return d <= 0.3481 ? 0.302 + Math.sqrt(Math.max(0, 0.348 ** 2 - d * d)) : 0.184;
+          };
+          const sideAt = (z, k) => {
+            const [w, h] = profile(z),
+              y = cut(z);
+            return [
+              [k * (w - 0.055), y, z],
+              [k * (w - 0.012), y + 0.025, z],
+              [k * w, Math.max(0.49, y + 0.045), z],
+              [k * (w - 0.004), h - 0.113, z],
+              [k * (w - 0.022), h - 0.043, z],
+              [k * (w - 0.064), h, z],
+            ];
+          };
+          const hood = (z) => {
+            const [w, h] = profile(z);
+            return [-1, -0.84, -0.68, 0, 0.68, 0.84, 1].map((x) => [
+              x * (w - 0.064),
+              h + 0.027 * (1 - Math.abs(x)) + (Math.abs(x) === 0.84 ? 0.012 : 0),
+              z,
+            ]);
+          };
+          loft(g, paint, zs.map(hood));
+          b(black, 0, 0.224, 0, 1.46, 0.17, 3.98);
+          for (const k of [-1, 1]) {
+            loft(
+              g,
+              paint,
+              zs.map((z) => sideAt(z, k)),
+            );
+            let z = k * end;
+            patch(g, paint, [...sideAt(z, -1), ...hood(z).slice(1, -1), ...sideAt(z, 1).reverse()]);
+            trim(
+              g,
+              metal,
+              0.009,
+              [
+                [-0.89, 0.205],
+                [-0.4, 0.195],
+                [0.88, 0.21],
+              ].map(([z, y]) => [k * 0.847, y, z]),
+            );
+            trim(
+              g,
+              paint,
+              0.012,
+              [-1.8, -1.25, -0.9, 0, 1.26, 1.84].map((z) => [
+                k * (profile(z)[0] - 0.005),
+                profile(z)[1] - 0.105,
+                z,
+              ]),
+              true,
+            );
+            for (const z of [-0.903, 0.185, 0.965]) {
+              trim(
+                g,
+                black,
+                0.0035,
+                [0.24, 0.4, 0.69, 0.83, 0.93].map((y, i) => [
+                  k * [0.855, 0.86, 0.857, 0.855, 0.823][i],
+                  y,
+                  z + (i - 2) * 0.008,
+                ]),
+              );
+            }
+            for (const z of [0.035, 0.84]) {
+              oval(g, black, k * 0.857, 0.802 + z * 0.042, z, 0.011, 0.028, 0.097);
+              oval(g, metal, k * 0.871, 0.808 + z * 0.042, z, 0.021, 0.014, 0.085);
+            }
+            const stripe = label(g, "SÁT HẠCH", k * 0.868, 0.612, -0.342, 0.82, 0.224, "#15559c", "#ffffff");
+            stripe.rotation.y = (k * Math.PI) / 2;
+            label(g, "01", k * 0.866, 0.612, 0.527, 0.33, 0.238, "#f4c125", "#112848").rotation.y =
+              (k * Math.PI) / 2;
+          }
+          // Mui cong, kính trước và kính hậu nghiêng độc lập với nắp ca-pô và cốp.
+          const roofRows = [
+            [-0.5, 0.62, 1.402],
+            [-0.39, 0.645, 1.45],
+            [-0.12, 0.65, 1.475],
+            [0.4, 0.661, 1.47],
+            [0.77, 0.65, 1.433],
+            [0.89, 0.633, 1.395],
+          ];
+          const paneRow = ([z, w, h]) =>
+            [-1, -0.82, -0.45, 0, 0.45, 0.82, 1].map((t) => [t * w, h - 0.039 * t * t, z]);
+          loft(g, paint, roofRows.map(paneRow));
+          for (let k of [-1, 1]) {
+            const windshield =
+              k < 0
+                ? [[-1.163, 0.786, 0.94], [-0.95, 0.751, 1.106], [-0.64, 0.673, 1.336], roofRows[0]]
+                : [roofRows[5], [1.13, 0.68, 1.283], [1.5, 0.744, 1.067], [1.605, 0.765, 1.025]];
+            loft(shell, glass, windshield.map(paneRow));
+            const side = ([z, w, h]) => [k * w, h - 0.039, z];
+            const sill = [
+              [-1.105, 0.785, 0.966],
+              [-0.67, 0.789, 0.985],
+              [0.217, 0.792, 1.01],
+              [1.15, 0.782, 1.031],
+              [1.465, 0.756, 1.05],
+            ].map(side);
+            const crown = roofRows.map(side);
+            const A = [sill[0], ...crown, ...sill.slice(1).reverse()];
+            patch(shell, glass, A);
+            trim(g, black, 0.018, sill, true);
+            trim(
+              g,
+              metal,
+              0.007,
+              sill.map(([x, y, z]) => [x + 0.015 * k, y + 0.002, z]),
+              true,
+            );
+            trim(
+              g,
+              paint,
+              0.038,
+              [side([-1.151, 0.79, 0.937]), side([-0.9, 0.736, 1.142]), crown[0], ...crown.slice(1)],
+              true,
+            );
+            trim(g, black, 0.044, [
+              [k * 0.794, 0.972, 0.195],
+              [k * 0.656, 1.421, 0.144],
+            ]);
+            patch(g, paint, [
+              [k * 0.636, 1.36, 0.86],
+              [k * 0.658, 1.393, 0.75],
+              [k * 0.788, 0.985, 1.143],
+              [k * 0.8, 0.973, 1.705],
+              [k * 0.738, 1.036, 1.545],
+            ]);
+            trim(
+              g,
+              paint,
+              0.048,
+              [
+                [k * 0.641, 1.358, 0.873],
+                [k * 0.704, 1.223, 1.18],
+                [k * 0.766, 1.0, 1.61],
+              ],
+              true,
+            );
+            for (let step = 0; step < 6; step++) {
+              const z = 1.05 + 0.079 * step;
+              let h = 1.327 - (z - 1.05) * 0.558;
+              trim(shell, black, 0.002, [
+                [0.61 * k, h - 0.018, z],
+                [0, h, z],
+              ]);
+            }
+            }
+          }
+          const lift=D.height-1.475;
+          for(const k of [-1,1]){
+            const mirror=group(g,k*(D.width-1.73)/2,lift*.78,model.id===1?.11:0);
+            const mirrorBox=(...args)=>box(mirror,...args);
+            // Gương có bề mặt phản chiếu trực tiếp.
+            mirrorBox(black, k * 0.851, 0.985, -0.847, 0.18, 0.062, 0.104);
+            oval(mirror, black, k * 0.962, 1.025, -0.857, 0.139, 0.084, 0.099);
+            oval(mirror, paint, k * 0.969, 1.05, -0.875, 0.132, 0.065, 0.082);
+            const face = new T.Mesh(new T.PlaneGeometry(0.201, 0.097), new T.MeshBasicMaterial());
+            face.position.set(k * 0.96, 1.024, -0.754);
+            mirror.add(face);
+            this.sideGlass.push(face);
+            const blinker = mirrorBox(lit(0xffad24), k * 1.077, 1.022, -0.872, 0.033, 0.016, 0.082);
+            this.lights.push({ k, lamp: blinker });
+            for (let j of [-1, 1]) {
+              const z = j * ax,
+                track = j === 1 ? D.rearTrack : D.frontTrack;
+              if(!model.id){
+              const arch = Array.from({ length: 23 }, (_, n) => [
+                k * 0.846,
+                0.303 + 0.345 * Math.sin((n * Math.PI) / 22),
+                z + 0.345 * Math.cos((n * Math.PI) / 22),
+              ]);
+              trim(g, black, 0.015, arch);
+              trim(
+                g,
+                paint,
+                0.012,
+                arch.map(([x, y, z]) => [x + 0.012 * k, y + 0.012, z]),
+              );
+              }
+              const pivot = group(g, (k * track) / 2, D.wheelRadius, z),
+                wheel = group(pivot);
+              wheel.scale.set(D.tire/.185,D.wheelRadius/.3015,D.wheelRadius/.3015);
+              this.rubber.push({ pivot, wheel, j });
+              for (let [r, w, m] of [
+                [.3015, .185, black],
+                [0.202, 0.19, metal],
+                [0.182, 0.194, black],
+                [0.112, 0.196, mat(0x53606b)],
+                [0.055, 0.212, metal],
+              ]) {
+                let o = new T.Mesh(new T.CylinderGeometry(r, r, w, 36), m);
+                o.rotation.z = Math.PI / 2;
+                wheel.add(o);
+              }
+              for (let n = 0,count=model.id?5+model.id%6:8;n<count;n++) {
+                let a = n*2*Math.PI/count;
+                let spoke = box(
+                  wheel,
+                  metal,
+                  k * 0.102,
+                  Math.cos(a) * 0.11,
+                  Math.sin(a) * 0.11,
+                  0.016,
+                  0.144,
+                  0.029,
+                );
+                spoke.rotation.x = a + 0.16;
+              }
+            }
+          }
+          if(!model.id){
+          // Cụm đèn chữ V, đường mạ bạc và hốc biển số sau.
+          const lens = (side, z, m, points) =>
+            patch(
+              g,
+              m,
+              points.map(([x, y, d = 0]) => [x * side, y, z + d]),
+            );
+          const red = lit(0x820b19),
+            white = lit(0xf7fcff);
+          for (let k of [-1, 1]) {
+            lens(k, end + 0.004, red, [
+              [0.216, 0.759],
+              [0.333, 0.868],
+              [0.657, 0.886],
+              [0.66, 0.721],
+              [0.6, 0.689],
+              [0.366, 0.71],
+            ]);
+            loft(g, red, [
+              [
+                [k * 0.65, 0.89, end + 0.004],
+                [k * 0.65, 0.71, end + 0.004],
+              ],
+              [
+                [k * 0.763, 0.893, 2.183],
+                [k * 0.767, 0.724, 2.18],
+              ],
+              [
+                [k * 0.826, 0.897, 2.104],
+                [k * 0.827, 0.754, 2.103],
+              ],
+              [
+                [k * 0.862, 0.912, 1.85],
+                [k * 0.862, 0.861, 1.85],
+              ],
+            ]);
+            const stop = lit(0xe51228);
+            this.brakes.push(
+              lens(k, end + 0.011, stop, [
+                [0.242, 0.774],
+                [0.341, 0.852],
+                [0.652, 0.868],
+                [0.653, 0.815],
+                [0.395, 0.796],
+              ]),
+            );
+            trim(
+              g,
+              stop,
+              0.02,
+              [
+                [k * 0.646, 0.844, end + 0.015],
+                [k * 0.762, 0.853, 2.195],
+                [k * 0.839, 0.863, 2.117],
+                [k * 0.865, 0.89, 1.87],
+              ],
+              true,
+            );
+            trim(
+              g,
+              stop,
+              0.013,
+              [
+                [k * 0.324, 0.751, end + 0.015],
+                [k * 0.59, 0.726, end + 0.015],
+                [k * 0.775, 0.783, end - 0.042],
+                [k * 0.834, 0.83, 1.983],
+              ],
+              true,
+            );
+            this.reverse.push(
+              lens(k, end + 0.016, lit(0xe7ebf2), [
+                [0.34, 0.765],
+                [0.48, 0.775],
+                [0.469, 0.733],
+                [0.369, 0.747],
+              ]),
+            );
+            this.lights.push({
+              k,
+              lamp: lens(k, end + 0.02, lit(0xea9a22), [
+                [0.494, 0.782],
+                [0.706, 0.808, -0.018],
+                [0.65, 0.754],
+                [0.494, 0.74],
+              ]),
+            });
+            trim(g, metal, 0.012, [
+              [0, 0.77, end + 0.02],
+              [k * 0.227, 0.77, end + 0.02],
+              [k * 0.368, 0.85, end + 0.02],
+            ]);
+            trim(g, black, 0.004, [
+              [k * 0.4, 0.887, end + 0.005],
+              [k * 0.42, 0.59, end + 0.005],
+              [k * 0.37, 0.473, end + 0.005],
+              [0, 0.46, end + 0.005],
+            ]);
+            lens(k, end + 0.006, black, [
+              [0.488, 0.32],
+              [0.622, 0.394],
+              [0.655, 0.405],
+              [0.655, 0.275],
+              [0.527, 0.27],
+            ]);
+            trim(g, red, 0.017, [
+              [k * 0.542, 0.317, end + 0.019],
+              [k * 0.686, 0.356, end + 0.005],
+            ]);
+            lens(k, -end - 0.004, black, [
+              [0.14, 0.675],
+              [0.68, 0.768, 0.034],
+              [0.79, 0.79, 0.146],
+              [0.717, 0.637, 0.078],
+              [0.347, 0.581],
+            ]);
+            trim(g, white, 0.02, [
+              [k * 0.202, 0.656, -end - 0.025],
+              [k * 0.396, 0.626, -end - 0.024],
+              [k * 0.727, 0.706, -end + 0.043],
+            ]);
+            oval(g, white, k * 0.543, 0.685, -end - 0.009, 0.073, 0.046, 0.024);
+            this.lights.push({
+              k,
+              lamp: trim(g, lit(0xfca622), 0.021, [
+                [k * 0.623, 0.679, -end - 0.016],
+                [k * 0.77, 0.748, -end + 0.086],
+              ]),
+            });
+            lens(k, -end - 0.008, black, [
+              [0.53, 0.442],
+              [0.674, 0.555, 0.022],
+              [0.717, 0.257, 0.062],
+              [0.58, 0.221],
+            ]);
+            trim(g, white, 0.014, [
+              [k * 0.628, 0.276, -end - 0.018],
+              [k * 0.649, 0.467, -end - 0.02],
+            ]);
+          }
+          lens(1, -end - 0.013, black, [
+            [-0.622, 0.202],
+            [-0.372, 0.614],
+            [0.372, 0.614],
+            [0.622, 0.202],
+          ]);
+          for (let n = 0; n < 7; n++)
+            b(0x354452, 0, 0.231 + n * 0.051, -end - 0.02, 1.14 - n * 0.062, 0.013, 0.012);
+          b(black, 0, 0.196, end - 0.005, 1.14, 0.06, 0.045);
+          b(metal, 0, 0.91, end + 0.003, 1.17, 0.02, 0.015);
+          badge(g, 0, 0.828, end + 0.012, 0.81);
+          badge(g, 0, 0.66, -end - 0.028, 1.14, true);
+          label(g, "VIOS", -0.541, 0.61, end + 0.008, 0.208, 0.072, "#d6dfe5", "#293542");
+          label(g, "G", 0.554, 0.61, end + 0.008, 0.074, 0.055, "#d6dfe5", "#243647");
+          }
+          for (const j of [-1, 1]) {
+            b(black, 0, j === 1 ? (model.id?.5:.597) : 0.426, j * (end + 0.024), 0.488, 0.153, 0.026);
+            const plate = label(
+              g,
+              "51A-012.34",
+              0,
+              j === 1 ? (model.id?.5:.597) : 0.426,
+              j * (end + 0.04),
+              0.46,
+              0.127,
+              "#f7f8ef",
+              "#111821",
+            );
+            if (j === -1) plate.rotation.y = Math.PI;
+          }
+          const cabin=group(g,0,lift,0);
+          {
+          const b=(...args)=>box(cabin,...args);
+          b(black, 0, 1.477, 0.07, 0.81, 0.031, 0.275);
+          b(0xffffff, 0, 1.6, 0.07, 0.76, 0.218, 0.238);
+          for (const j of [-1, 1]) {
+            let sign = label(cabin, "SÁT HẠCH", 0, 1.6, 0.07 + j * 0.121, 0.75, 0.202, "#fffdfa", "#cb2624");
+            if (j < 0) sign.rotation.y = Math.PI;
+          }
+          if(!model.id){
+          b(black, 0, 1.032, 1.532, 0.37, 0.045, 0.059);
+          this.brakes.push(b(lit(0xeb2930), 0, 1.076, 1.518, 0.31, 0.022, 0.02));
+          }
+          // Táp-lô, cửa gió, màn hình và vô lăng ba chấu.
+          b(black, 0, 0.898, -0.779, 1.575, 0.228, 0.467);
+          b(0x36434a, 0, 0.875, -0.537, 1.54, 0.05, 0.02);
+          b(black, 0, 0.972, -0.524, 0.393, 0.242, 0.058);
+          label(cabin, model.name.toUpperCase(), 0, 0.978, -0.492, 0.349, 0.179, "#0c2941", "#a5edff");
+          for (let k of [-1, 1]) {
+            b(black, k * 0.685, 0.95, -0.531, 0.156, 0.112, 0.052);
+            for (let n = 0; n < 4; n++) b(metal, k * 0.685, 0.91 + n * 0.026, -0.501, 0.131, 0.006, 0.006);
+          }
+          this.steering = group(cabin, -0.355, 1.003, -0.55);
+          this.steering.rotation.x = -0.18;
+          let ring = new T.Mesh(new T.TorusGeometry(0.183, 0.019, 12, 48), black);
+          this.steering.add(ring);
+          for (const a of [-1.29, 1.29, Math.PI]) {
+            const arm = box(
+              this.steering,
+              metal,
+              0.114 * Math.sin(a),
+              0.114 * Math.cos(a),
+              0,
+              0.048,
+              0.135,
+              0.025,
+            );
+            arm.rotation.z = -a;
+          }
+          oval(this.steering, black, 0, 0, 0.013, 0.091, 0.077, 0.035);
+          if(model.brand==="Toyota")badge(this.steering, 0, 0.01, 0.045, 0.52);
+          }
+          this.reset();
+        }
+        reset() {
+          Object.assign(this, {
+            x: 0,
+            z: 0,
+            a: 0,
+            v: 0,
+            on: false,
+            starting: 0,
+            gear: 0,
+            signal: 0,
+            steer: 0,
+            centering: false,
+            feather: false,
+            gas: 0,
+            brake: 0,
+            rpm: 0,
+            auto: 0,
+            spin: 0,
+            pitch: 0,
+            last: 0,
+            steerTime: 0,
+            previousAxis: 0,
+            holding: false,
+            targetSpeed: 0,
+            hazard: false,
+          });
+        }
+        get speed() {
+          return Math.abs(this.v) * 3.6;
+        }
+        start(audio) {
+          if (this.on || this.starting) return;
+          this.starting = K.crank;
+          for (let i = 0; i < 8; i++) audio.tone(46 + i * 5, 0.17, 0.14, "sawtooth", i * 0.095);
+        }
+        stallEngine() {
+          this.on = false;
+          this.gas = 0;
+          this.rpm = 0;
+          this.starting = 0;
+        }
+        shift(n, held) {
+          let g = clamp(this.gear + n, 0, 3);
+          if (g === this.gear) return;
+          if (!held.Space) return "Giữ Space để đạp phanh trước khi chuyển số";
+          if (this.speed > K.lock) return "Tiếp tục phanh đến khi xe dừng hẳn";
+          if (!this.on) return "Hãy khởi động và chờ máy nổ";
+          this.v = this.gas = 0;
+          this.gear = g;
+          this.brake = 1;
+        }
+        tick(dt, h, fastZone = false) {
+          if (this.starting) {
+            this.starting = Math.max(0, this.starting - dt);
+            if (!this.starting) this.on = true;
+          }
+          const easy = this.easy,
+            cfg = K.assist;
+          const dir = this.gear === 3 ? 1 : this.gear === 1 ? -1 : 0;
+          const axis = Number(!!h.KeyD) - Number(!!h.KeyA);
+          // Rà phanh độc lập với ga, dùng cho cả hai mức trợ lực. Space luôn ưu tiên.
+          this.feather = !!(dir && this.on && !h.Space && (h.ShiftLeft || h.ShiftRight));
+          const slow = this.feather;
+          const throttle = this.on && !h.Space && !slow && (dir === 1 ? h.KeyW : dir === -1 && h.KeyS);
+          this.targetSpeed = slow
+            ? cfg.slow
+            : throttle
+              ? dir < 0
+                ? cfg.reverse
+                : fastZone
+                  ? cfg.fast
+                  : cfg.forward
+              : 0;
+          if (easy) {
+            // Chỉ điều tiết ga. Xe vẫn tự bò khi nhả phanh ở D hoặc R.
+            const error = (this.targetSpeed - this.speed) / 3.6;
+            const gas = throttle
+              ? clamp(error * 0.82 + 0.09 + (Math.sin(this.pitch) * dir * K.g) / K.accel, 0, cfg.softGas)
+              : 0;
+
+            this.gas = move(this.gas, gas, dt * (gas > this.gas ? 1.75 : 6));
+          } else {
+            this.gas = move(this.gas, throttle ? 1 : 0, dt * (throttle ? 1.15 : 4));
+          }
+          if (slow || h.Space) this.gas = 0;
+          // Nhấn ngắn để chỉnh nhẹ, giữ phím để lấy hết góc cua.
+          this.steerTime = axis && axis === this.previousAxis ? this.steerTime + dt : 0;
+          this.previousAxis = axis;
+          let rate = axis ? K.steerRate : K.returnRate;
+          if (easy)
+            rate = axis
+              ? axis * this.steer < 0
+                ? cfg.centerRate
+                : cfg.turnRate * mix(0.42, 1, clamp(this.steerTime / 0.24, 0, 1))
+              : cfg.centerRate;
+          // Khi không lăn, lốp không tự trả lái. Tác dụng tự cân bằng tăng theo quãng đường lăn.
+          if (axis) this.centering = false;
+          if (!axis) {
+            if (this.centering) rate = cfg.centerRate;
+            else rate *= clamp((this.speed - 0.12) / cfg.selfCenterSpeed, 0, 1) ** 1.6;
+          } else if (this.speed < 1) rate = Math.min(rate, cfg.parkingSteer);
+          this.steer = move(
+            this.steer,
+            (axis * K.steer) / (1 + (this.speed / 45) ** 2),
+            dt * rate * (this.on ? 1 : 0.64),
+          );
+          if (Math.abs(this.steer) < 0.001) this.centering = false;
+          let front = point(this, 0, D.base),
+            slope = (groundHeight(front.x, front.z) - groundHeight(this.x, this.z)) / D.base;
+          this.pitch = Math.atan(slope);
+          let u = Math.abs(this.v),
+            pull = 0;
+          if (dir && this.on) {
+            let creep = (dir > 0 ? K.creep : K.reverse) / 3.6;
+            pull =
+              dir *
+              Math.max((this.gas * K.accel) / (1 + u * 0.055), clamp((creep - this.v * dir) * 1.7, 0, K.pull));
+          }
+          let drag = 0.055 + 0.004 * u * u + (dir && this.on && u > K.creep / 3.6 ? 0.55 * (1 - this.gas) : 0);
+          // Bù lực bò và độ dốc bằng lực phanh biến thiên, không gán trực tiếp vận tốc.
+          const gravity = K.g * Math.sin(this.pitch);
+          const bias = dir * (pull - gravity) - drag;
+          const brakeGoal = h.Space
+            ? 1
+            : slow
+              ? clamp((bias + 2.85 * (this.v * dir - cfg.slow / 3.6)) / K.brake, 0, 0.43)
+              : 0;
+          this.brake = move(this.brake, brakeGoal, dt / (h.Space ? K.brakeRise : slow ? 0.44 : 0.18));
+          this.v = this.gear
+            ? move(this.v + (pull - K.g * Math.sin(this.pitch)) * dt, 0, (drag + this.brake * K.brake) * dt)
+            : 0;
+          if (h.Space && u < 0.01) this.v = 0;
+          this.holding = !!h.Space && this.v === 0;
+          let ds = this.v * dt,
+            da = (ds * Math.tan(this.steer * rad)) / D.base;
+          this.x += Math.sin(this.a + da / 2) * ds;
+          this.z -= Math.cos(this.a + da / 2) * ds;
+          this.a += da;
+          this.spin -= ds / D.wheelRadius;
+          let j = this.auto;
+          if (j < 3 && this.speed > K.shift[j] + this.gas * 6) j++;
+          else if (j > 0 && this.speed < K.shift[j - 1] - 3) j--;
+          this.auto = j;
+          this.rpm = this.on
+            ? Math.min(
+                this.gas < 0.86 ? 3850 : 5900,
+                Math.max(K.idle, dir ? this.speed * K.ratios[j] : 0) + this.gas * 1370,
+              )
+            : 0;
+        }
+        draw(t) {
+          this.root.position.set(this.x, groundHeight(this.x, this.z), this.z);
+          this.root.rotation.order = "YXZ";
+          this.root.rotation.set(this.pitch, -this.a, 0);
+          for (let { pivot, wheel, j } of this.rubber) {
+            pivot.rotation.y = j < 0 ? -this.steer * rad : 0;
+            wheel.rotation.x = this.spin;
+          }
+          this.steering.rotation.z = -this.steer * rad * 14;
+          this.blink = (t * K.blink) % 1 < 0.5;
+          for (let { k, lamp } of this.lights)
+            lamp.material.color.set((this.hazard || this.signal === k) && this.blink ? 0xffae00 : 0x9a4116);
+          this.brakes.forEach((m) => m.material.color.set(this.brake > 0.05 ? 0xff3026 : 0xd4101b));
+          this.reverse.forEach((m) => m.material.color.set(this.gear === 1 ? 0xffffff : 0x8898a8));
+        }
+      }
+
+      // Kiểm tra giao hai hình chữ nhật bằng định lý trục phân cách.
+      function overlap(a, w, h, b, u, v) {
+        let [x, z] = local(a, b),
+          r = b.a - a.a,
+          c = Math.abs(Math.cos(r)),
+          s = Math.abs(Math.sin(r));
+        if (Math.abs(x) > w + c * u + s * v || Math.abs(z) > h + s * u + c * v) return false;
+        [x, z] = local(b, a);
+        return Math.abs(x) <= u + c * w + s * h && Math.abs(z) <= v + s * w + c * h;
+      }
+      class Sensors {
+        constructor(c) {
+          this.c = c;
+          this.hint = 0;
+          this.passMask = 0;
+          this.lines = c.lines.map(({ a, b, s }) => ({
+            x: (a.x + b.x) / 2,
+            z: (a.z + b.z) / 2,
+            a: Math.atan2(b.x - a.x, a.z - b.z),
+            h: Math.hypot(a.x - b.x, a.z - b.z) / 2,
+            s,
+          }));
+          this.obstacles = [K.start, c.stages[10].exit].flatMap((s) =>
+            [-3.3, 3.3].map((l) => point(c.at(s), l)),
+          );
+          this.obstacles.push(
+            ...c.crossings.map((q) => point(c.at(q.stop + 0.1), 3.45)),
+            point(c.at(c.rail - 3), 3.3),
+          );
+        }
+        // Lái tự do xét hợp các mặt đường, không khóa vào thứ tự cổng của bài thi.
+        practiceRead(v) {
+          const c = this.c;
+          let best = Infinity,
+            anchor;
+          const road = [];
+          for (const p of c.path) {
+            const d = (p.x - v.x) ** 2 + (p.z - v.z) ** 2;
+            if (d < 64) road.push(p);
+            const cost = d + (Math.abs(p.s - this.hint) < 6 ? 0 : 1.2);
+            if (cost < best) {
+              best = cost;
+              anchor = p;
+            }
+          }
+          let r = local(anchor, v);
+          this.s = this.hint = anchor.s + clamp(r[1], -0.3, 0.3);
+          this.front = this.s + (Math.cos(v.a - anchor.a) * (D.base + D.car)) / 2;
+          this.l = r[0];
+          this.line = this.out = this.track = false;
+          this.patches = [];
+          const extra = [];
+          for (const lane of c.extras)
+            for (const p of lane) if ((p.x - v.x) ** 2 + (p.z - v.z) ** 2 < 49) extra.push(p);
+          const inside = (w) => {
+            if (w.x >= -30.75 && w.x <= 2.75 && w.z >= -1.8 && w.z <= 41.8) return true;
+            if (Math.abs(w.x + 84) < 6.5 && Math.abs(w.z + 42) < 6.5) return true;
+            if (
+              road.some((p) => (w.x - p.x) ** 2 + (w.z - p.z) ** 2 < (c.width(p.s) / 2 + D.margin - 0.13) ** 2)
+            )
+              return true;
+            if (extra.some((p) => (w.x - p.x) ** 2 + (w.z - p.z) ** 2 < 2.31 ** 2)) return true;
+            return c.bays.some((b) => {
+              let [l, f] = local(b.p, w);
+              return l > 0 && l <= b.l + b.d + 0.14 && Math.abs(f) < b.w / 2 + 0.14;
+            });
+          };
+          for (let f of [0, D.base])
+            for (let side of [-1, 1]) {
+              let wheel = point(v, (side * (f ? D.frontTrack : D.rearTrack)) / 2, f);
+              this.patches.push(wheel);
+              if (!inside(point(wheel, (side * D.tire) / 2))) this.out = true;
+            }
+          this.readBody(v);
+        }
+        read(v) {
+          let c = this.c,
+            r = c.near(v, this.hint);
+          this.hint = r.s;
+          let front = point(v, 0, (D.base + D.car) / 2);
+          this.front = c.near(front, r.s).s;
+          this.s = r.s;
+          this.l = r.l;
+          this.line = this.out = this.track = false;
+          this.patches = [];
+          let nearby = this.lines.filter((l) => Math.abs(l.s - r.s) < 6);
+          for (let k of [-1, 1])
+            for (let f of [0, D.base]) {
+              let p = point(v, (k * (f ? D.frontTrack : D.rearTrack)) / 2, f);
+              if (f) p.a += v.steer * rad;
+              this.patches.push(p);
+              let q = c.near(p, r.s);
+              if (k === 1 && q.s >= K.tracks && q.s <= K.tracks + D.stripLen) {
+                const offset = Math.abs(q.l - standard.track / 2),
+                  extent = (Math.abs(Math.cos(p.a)) * D.tire + Math.abs(Math.sin(p.a)) * D.patch) / 2;
+                if (offset <= D.strip / 2) this.passMask |= f ? 1 : 2;
+                if (Math.abs(offset - D.strip / 2) <= extent + 0.0225) this.line = true;
+              }
+              if (nearby.some((l) => overlap(p, D.tire / 2, D.patch / 2, l, D.line / 2, l.h))) this.line = true;
+              for (let i of [-1, 1])
+                for (let j of [-1, 1]) {
+                  let w = point(p, (i * D.tire) / 2, (j * D.patch) / 2),
+                    a = c.near(w, r.s),
+                    edge = c.width(a.s) / 2 + D.margin - D.curbWidth / 2;
+                  if (
+                    Math.abs(a.l) > edge &&
+                    !c.bays.some(
+                      (b) => a.l > 0 && a.l <= b.l + b.d + 0.16 && Math.abs(a.s - b.s) <= b.w / 2 + 0.16,
+                    )
+                  )
+                    this.out = true;
+                }
+            }
+          this.readBody(v);
+        }
+        readBody(v) {
+          const c = this.c;
+          let center = point(v, 0, D.base / 2);
+          this.wall = c.bays.some((b) =>
+            overlap(center, D.width / 2, D.car / 2, point(b.p, b.l + b.d + 0.25), 0.075, b.w / 2 + 0.25),
+          );
+          this.hit = this.obstacles.some((p) => overlap(center, D.width / 2, D.car / 2, p, 0.19, 0.19));
+          this.park = c.bays.find((b) =>
+            [-1, 1].every((k) =>
+              [-1, 1].every((j) => {
+                let [l, f] = local(b.p, point(center, (k * D.width) / 2, (j * D.car) / 2));
+                return l >= b.l && l <= b.l + b.d && Math.abs(f) <= b.w / 2;
+              }),
+            ),
+          );
+        }
+      }
+      class Judge {
+        constructor(app) {
+          this.app = app;
+          this.score = K.points;
+          this.log = [];
+          this.active = {};
+        }
+        fault(code) {
+          let [msg, n] = K.fine[code];
+          this.score = Math.max(0, this.score - n);
+          let str = msg + "  −" + n + " điểm";
+          this.log.push(clock(this.app.ex.time) + "　" + str);
+          this.app.alert(str);
+        }
+        watch(id, yes, dt, repeat = Infinity, wait = 0) {
+          if (!yes) {
+            delete this.active[id];
+            return;
+          }
+          let n = (this.active[id] ?? wait) - dt;
+          if (n <= 0) {
+            this.fault(id);
+            n = repeat;
+          }
+          this.active[id] = n;
+        }
+        tick(v, s, dt, e) {
+          this.watch("rpm", v.rpm > K.maxRPM, dt);
+          this.watch("speed", v.speed > K.limit && !(e.i === 8 && s.front >= e.c.fast), dt, K.repeat, K.repeat);
+          this.watch("line", s.line, dt, K.lineRepeat);
+
+          this.watch("time", e.time > K.overTime, dt, K.repeat, K.repeat);
+        }
+      }
+      class Examiner {
+        constructor(app) {
+          this.app = app;
+          this.c = app.course;
+          this.state = "idle";
+          this.time = 0;
+          this.i = 0;
+          this.done = false;
+          this.msg = "";
+          this.prev = 0;
+        }
+        get st() {
+          return this.c.stages[this.i];
+        }
+        say(msg) {
+          this.msg = msg;
+          this.app.speakUntil = this.app.t + 2.25;
+          this.app.audio.say(msg);
+        }
+        begin() {
+          if (this.state !== "idle") return;
+          this.dangerAt =
+            (Math.random() < 0.5 ? this.c.crossings[1].exit + 15 : this.c.crossings[2].exit + 18) +
+            Math.random() * 3;
+          this.enter(0);
+          if (K.checkSeatbelt) this.app.j.fault("seatbelt");
+        }
+        hazardKey(on) {
+          let d = this.emergency;
+          if (!d) return;
+          if (on && d.age <= K.dangerLight) d.lit = true;
+          if (!on && d.clear) this.emergency = null;
+        }
+        danger(dt, v, s, j, audio) {
+          if (s.front >= this.dangerAt) {
+            this.dangerAt = Infinity;
+            this.emergency = { age: 0 };
+            this.app.speakUntil = 0;
+            this.say("Nguy hiểm! Phanh dừng xe và bật đèn nguy hiểm.");
+            for (let i = 0; i < 5; i++) audio.tone(i % 2 ? 670 : 940, 0.32, 0.14, "square", i * 0.32);
+          }
+          const d = this.emergency;
+          if (!d) return;
+          d.age += dt;
+          if (v.holding && d.age <= K.dangerStop) d.stopped = true;
+          if (!d.stopped && d.age > K.dangerStop && !d.late) {
+            j.fault("dangerBrake");
+            d.late = true;
+          }
+          if (v.holding) d.stopped = true;
+          if (!d.lit && d.age > K.dangerLight && !d.missed) {
+            j.fault("dangerOn");
+            d.missed = true;
+          }
+          if (d.age > K.dangerClear && !d.clear) {
+            d.clear = true;
+            audio.tone(540, 0.3);
+            if (!v.hazard) {
+              if (d.lit) j.fault("dangerOff");
+              this.emergency = null;
+              return;
+            }
+          }
+          if (d.clear && v.speed > K.stopSpeed) {
+            j.fault("dangerOff");
+            this.emergency = null;
+          }
+        }
+        enter(i) {
+          this.i = i;
+          this.state = "exam";
+          this.elapsed = 0;
+          this.flags = {};
+          this.max = -Infinity;
+          this.stopTime = 0;
+          this.app.audio.tone(880, 0.3);
+          this.app.audio.tone(1175, 0.35, 0.08, "sine", 0.15);
+          this.say(i ? "Bài " + (i + 1) + ". " + names[i] : "Xin mời thí sinh xuất phát");
+        }
+        finish(reason) {
+          this.done = true;
+          this.state = reason ? "terminated" : "finished";
+          this.reason = reason;
+          this.pass = !reason && this.app.j.score >= K.pass;
+          this.say((this.pass ? "Đạt. " : "Trượt. ") + (reason || "Kết thúc bài thi"));
+          this.app.hud.modal();
+        }
+        once(k, fn) {
+          if (!this.flags[k]) {
+            this.flags[k] = true;
+            fn();
+          }
+        }
+        tick(dt) {
+          let { v, s, j, world, audio } = this.app,
+            c = this.c;
+          if (this.state === "idle") return;
+          if (j.score < K.pass) return this.finish("Điểm thi dưới " + K.pass);
+          this.time += dt;
+          this.elapsed += dt;
+          let i = this.i,
+            t = this.elapsed,
+            f = this.flags,
+            st = this.st,
+            x = s.front,
+            gap = st.stop - x,
+            stopped = v.speed < K.stopSpeed,
+            prev = this.prev;
+          this.prev = x;
+          if (s.hit) {
+            if (v.speed > K.impact && v.on) v.stallEngine();
+            v.v = 0;
+            return this.finish("Va chạm vật cản");
+          }
+          if (!v.on && !v.starting && !this.stalled) {
+            this.stalled = true;
+            j.fault("stall");
+          }
+          if (v.on) this.stalled = false;
+          if (s.out)
+            return this.finish(
+              c.isCross(x) || c.isCross(s.s) ? "Đi sai hướng tại ngã tư" : "Bánh xe lên vỉa hè",
+            );
+          if (x < st.entry - K.gateTolerance || x > (c.stages[i + 1]?.exit ?? Infinity))
+            return this.finish("Đi sai hình hoặc lùi qua cổng vào");
+          this.danger(dt, v, s, j, audio);
+          for (const turn of c.turns)
+            if (x - prev < 1 && prev < turn.s && x >= turn.s && v.signal !== turn.dir && !this.emergency)
+              j.fault("turning");
+          j.tick(v, s, dt, this);
+          if (j.score < K.pass) return this.finish("Điểm thi dưới " + K.pass);
+          if (i === 3 && s.s > K.tracks + D.stripLen && s.passMask !== 3)
+            return this.finish("Hai bánh bên phải không đi qua vùng vệt bánh xe");
+          if (i === 0) {
+            if (x < st.stop && t >= K.startWarn) this.once("late", () => j.fault("late"));
+            if (x < st.stop && t >= K.startFail) return this.finish("Quá thời gian xuất phát");
+            if (x >= st.stop)
+              this.once("left", () => {
+                if (v.signal !== -1) j.fault("left");
+              });
+          }
+          if (i === 1 && x >= K.start + K.signalOff)
+            this.once("off", () => {
+              if (v.signal === -1) j.fault("signal");
+            });
+          if ([1, 2, 7].includes(i)) {
+            if (v.holding && gap < K.stopZone && gap >= -K.stopTolerance && !f.stop) {
+              f.stop = true;
+              this.stopTime = t;
+              this.max = x;
+              if (gap > K.stopGap) j.fault("stop");
+              else audio.tone(1010, 0.25);
+            }
+            if (gap < -K.stopTolerance && !f.stop) {
+              if (i === 2) return this.finish("Vượt vạch dừng trên dốc");
+              this.once("miss", () => j.fault("miss"));
+            }
+            if (i === 2) {
+              this.max = Math.max(this.max, x);
+              if (f.stop && this.max - x > K.rollback) return this.finish("Tụt dốc quá 0,5 m");
+              if (f.stop && x <= st.stop && t - this.stopTime > K.hillTime)
+                return this.finish("Quá 30 giây khởi hành ngang dốc");
+            }
+            if (i === 7) {
+              if (world.warn && Math.floor(t * 2) !== this.bell) {
+                audio.tone(1060, 0.4);
+                this.bell = Math.floor(t * 2);
+              }
+              if (
+                x > c.rail - 1 &&
+                s.s < c.rail + 2.8 &&
+                world.train.visible &&
+                world.train.position.x < 5 &&
+                world.train.position.x > -19
+              )
+                return this.finish("Va chạm với tàu");
+            }
+          }
+          const q = world.approach;
+          if (q && x >= q.stop - 10 && x <= q.exit) {
+            const d = q.stop - x,
+              id = "cross" + q.index;
+            if (world.color === 2 && f[id] == null && d >= 0) f[id] = t;
+            if (f[id] != null && t - f[id] > K.greenWarn) this.once(id + "late", () => j.fault("junction"));
+            if (f[id] != null && t - f[id] > K.greenFail) return this.finish("Quá 30 giây chưa qua ngã tư");
+            if (
+              world.color !== 2 &&
+              stopped &&
+              d < K.stopZone &&
+              d > -K.stopZone &&
+              (d < 0 || d > K.stopGap) &&
+              !f[id + "ok"]
+            )
+              this.once(id + "bad", () => j.fault("stop"));
+            if (prev <= q.stop && x > q.stop) {
+              if (world.red) this.once(id + "red", () => j.fault("red"));
+              else f[id + "ok"] = true;
+              if (q.dir && v.signal !== q.dir) this.once(id + "turn", () => j.fault("turning"));
+            }
+          }
+          const timingGate = { 3: K.tracks, 5: c.s0, 6: c.bay1 - 10, 9: c.bay2 - 10 }[i];
+          if (x >= timingGate) f.zoneStart ??= t;
+          if (f.zoneStart != null && t - f.zoneStart > (i >= 6 ? K.parkTime : K.curveTime))
+            this.once("slow", () => j.fault("slow"));
+          if (i === 6 || i === 9) {
+            let bay = c.bays[i === 6 ? 0 : 1];
+            if (x > bay.zone[0] && x <= bay.zone[1] && v.gear === 3) f.ready = true;
+            if (f.ready && v.gear === 1 && v.v < -K.parkingReverse) f.back = true;
+            if (s.park === bay && f.back && v.holding)
+              this.once("park", () => this.say("Đã ghép xe. Mời đi tiếp"));
+            if (x >= st.exit && !f.park) return this.finish("Chưa ghép xe vào nơi đỗ");
+          }
+          if (i === 8) {
+            if (x >= c.fast) {
+              f.fastAt ??= t;
+              if (t - f.fastAt > K.curveTime) this.once("slow", () => j.fault("slow"));
+              if (x <= c.fast + D.speedLen / 2 && v.gear === 3 && v.auto === 1 && v.speed > K.limit)
+                f.up = true;
+              if (x > c.fast + D.speedLen / 2 && v.gear === 3 && v.auto === 0 && v.speed < K.limit)
+                f.down = true;
+            }
+          }
+          if (x >= st.exit) {
+            if (i === 8 && (!f.up || !f.down || v.speed >= K.limit || v.gear !== 3)) j.fault("speedTest");
+            if (i === 10) {
+              this.once("crossed", () => {
+                if (v.signal !== 1) j.fault("right");
+              });
+              if (v.holding) return this.finish(j.score < K.pass ? "Điểm thi dưới " + K.pass : "");
+              if (x > st.exit + K.finishRun) return this.finish("Không dừng xe sau đích");
+              return;
+            }
+            this.enter(i + 1);
+          }
+        }
+        guide() {
+          let { v, s, world } = this.app,
+            x = s.front,
+            i = this.i,
+            f = this.flags || {},
+            gap = this.st.stop - x;
+          if (this.done) return this.msg;
+          if (this.state === "idle") return "Nhấn <kbd>Enter</kbd> để bắt đầu thi 11 bài";
+          if (v.starting) return "Đang khởi động…";
+          if (!v.on) return "Nhấn <kbd>Enter</kbd> để nổ máy lại";
+          if (this.emergency)
+            return this.emergency.clear
+              ? "Hết nguy hiểm · Tắt đèn V trước khi đi"
+              : !this.emergency.stopped
+                ? "NGUY HIỂM · Phanh ngay bằng Space"
+                : !v.hazard
+                  ? "Bật đèn nguy hiểm V · Giữ phanh"
+                  : "Giữ phanh · Chờ hết tín hiệu";
+          if (i === 10 && f.crossed) return "Đã qua đích · Giữ <kbd>Space</kbd> để dừng hẳn";
+          const q = world.approach;
+          if (q && x >= q.stop - 17 && x < q.exit) {
+            let route = ["Đi thẳng", "Đi thẳng", "Rẽ trái · Xi nhan Q", "Rẽ phải · Xi nhan E"][q.index];
+            let light = x > q.stop ? "" : world.red ? "Đỏ · Dừng" : world.color === 1 ? "Vàng · Dừng" : "Xanh";
+            return "Ngã tư " + (q.index + 1) + "/4 · " + (light ? light + " · " : "") + route;
+          }
+          const turn = this.c.turns.find((u) => u.s - x >= -3 && u.s - x < 13);
+          if (turn) return turn.dir === 1 ? "Rẽ phải · Xi nhan <kbd>E</kbd>" : "Rẽ trái · Xi nhan <kbd>Q</kbd>";
+          if (!v.gear) return "Giữ <kbd>Space</kbd> và nhấn <kbd>↓</kbd> 3 lần để vào D";
+          if (v.gear === 2) return "Giữ phanh · <kbd>↓</kbd> vào D hoặc <kbd>↑</kbd> vào R";
+          if ((i === 6 || i === 9) && f.park && v.gear === 1)
+            return "Giữ phanh · Nhấn <kbd>↓</kbd> 2 lần để ra ô bằng D";
+          if ((i === 6 || i === 9) && f.ready && !f.back && v.gear === 3)
+            return "Dừng hẳn, giữ Space · Nhấn ↑ 2 lần để vào R";
+          if (v.easy) {
+            if ([1, 2, 7].includes(i) && !f.stop && gap >= 0 && gap < 8) {
+              const distance = gap.toFixed(2) + " m";
+              const brakingDistance = (v.v * v.v) / (2 * K.brake) + Math.abs(v.v) * (K.brakeRise / 2 + 0.18);
+              if (gap <= brakingDistance + 0.28) return "Phanh <kbd>Space</kbd> · Còn " + distance;
+              return "Giữ <kbd>Shift</kbd> rà phanh · Còn " + distance;
+            }
+          }
+          if (i === 0 && v.signal !== -1 && gap > 0) return "Bật xi nhan trái <kbd>Q</kbd> để xuất phát";
+          if (i < 2 && x >= K.start && v.signal === -1) return "Tắt xi nhan trái <kbd>Q</kbd>";
+          if (i === 0 && v.gear === 1) return "Giữ phanh và nhấn <kbd>↓</kbd> 2 lần để vào D";
+          if (i === 0) return "Nhả phanh, nhấn nhẹ <kbd>W</kbd> để tiến";
+          if ([1, 2, 7].includes(i)) {
+            if (!f.stop && gap >= 0) return "Dừng trước vạch 0 – 0,5 m　·　" + gap.toFixed(2) + " m";
+            if (i === 7 && world.warn && x < this.c.rail) return "Chờ tàu đi qua";
+            return i === 2 ? "Giữ số D, nhấn nhẹ ga qua dốc" : "Tiếp tục đi thẳng";
+          }
+          if (i === 3 && x < K.tracks - 12) return "Theo mũi tên vàng vào làn B · Chữ Z";
+          if (i === 3 && x > this.c.z1) return "Đi theo đường tới ngã tư";
+          if (i === 3 && x > this.c.z0 + 8) return "Đánh lái trái để ra khỏi chữ Z";
+          if (i === 3)
+            return x < K.tracks + D.stripLen
+              ? "Đưa cả hai bánh phải vào giữa hai vạch vàng"
+              : "Rẽ phải theo đường vuông góc";
+          if (i === 4)
+            return gap < 0
+              ? "Đi thẳng qua ngã tư"
+              : world.color !== 2
+                ? (world.red ? "Đèn đỏ" : "Đèn vàng") + " · Dừng trước vạch"
+                : "Qua ngã tư khi an toàn";
+          if (i === 5) return "Đi theo đường chữ S";
+          if ((i === 6 || i === 9) && !f.park && s.park && f.back)
+            return "Xe đã nằm trong ô · Giữ <kbd>Space</kbd> để xác nhận";
+          if (i === 6 && x < this.c.bay1 - 14) return "Theo mũi tên tới khu ghép dọc";
+          if (i === 6 || i === 9)
+            return f.park
+              ? "Đã ghép xe · Ra khỏi ô và đi tiếp"
+              : !f.ready
+                ? i === 9 && x < this.c.bay2 - 14
+                  ? "Theo mũi tên tới khu ghép ngang"
+                  : "Tiến qua ô P bên phải"
+                : i === 6
+                  ? "Lùi vuông góc vào ô P và dừng hẳn"
+                  : "Lùi song song vào ô P và dừng hẳn";
+          if (i === 8)
+            return x < this.c.fast
+              ? "Theo mũi tên tới đoạn tăng tốc"
+              : x < this.c.fast + D.speedLen / 2
+                ? "Giữ D · Tăng lên D2 và trên 24 km/h"
+                : "Phanh giảm về D1 · Giữ cần số ở D";
+          return v.signal === 1 ? "Giữ xi nhan phải và qua đích" : "Bật xi nhan phải <kbd>E</kbd> và qua đích";
+        }
+      }
+
+      // Hai camera đặt tại gương ngoài, đảo trục ngang rồi chiếu lên mặt gương và HUD.
+      class Mirrors {
+        constructor(v) {
+          this.enabled = true;
+          this.next = 0;
+          this.flat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2);
+          this.flat.position.z = 1;
+          this.items = [-1, 1].map((side, i) => {
+            const el = $(side < 0 ? "leftMirror" : "rightMirror");
+            const target = new T.WebGLRenderTarget(416, 204, {
+              minFilter: T.LinearFilter,
+              magFilter: T.LinearFilter,
+            });
+            const cam = new T.PerspectiveCamera(K.view.mirrorFov, 416 / 204, 0.11, 110);
+            const scene = new T.Scene();
+            const material = new T.ShaderMaterial({
+              uniforms: { picture: { value: target.texture } },
+              vertexShader: "varying vec2 coord;void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}",
+              fragmentShader:
+                "uniform sampler2D picture;varying vec2 coord;void main(){vec2 d=abs(coord-.5)*vec2(2.,1.)-vec2(.86,.36);if(length(max(d,0.))>.14)discard;gl_FragColor=texture2D(picture,vec2(1.-coord.x,coord.y));}",
+            });
+            scene.add(new T.Mesh(new T.PlaneGeometry(2, 2), material));
+            const face = v.sideGlass[i];
+            face.material.map = target.texture;
+            face.material.needsUpdate = true;
+            const uv = face.geometry.attributes.uv;
+            for (let j = 0; j < uv.count; j++) uv.setX(j, 1 - uv.getX(j));
+            return { side, el, cam, target, scene, face };
+          });
+        }
+        layout() {
+          for (const m of this.items) {
+            m.el.hidden = !this.enabled;
+            const b = m.el.getBoundingClientRect(),
+              pad = (3 * b.width) / 254;
+            m.rect = [b.left + pad, innerHeight - b.bottom + pad, b.width - pad * 2, b.height - pad * 2];
+          }
+        }
+        capture(app, now) {
+          if (now < this.next || app.mapOpen) return;
+          this.next = now + 1000 / (this.enabled ? K.view.mirrorRate : 8);
+          const { v, renderer: r, world } = app,
+            oldShell = v.shell.visible;
+          const pose = (x, y, f) => v.root.localToWorld(new T.Vector3(x, y, -f));
+          v.shell.visible = true;
+          for (const m of this.items) m.face.visible = false;
+          const density = world.scene.fog.density;
+          world.scene.fog.density = 0.009;
+          for (const m of this.items) {
+            const k = m.side;
+            m.cam.position.copy(pose(k*(D.width/2+.179),1.08+(D.height-1.475)*.78,D.base/2+.655-(model.id===1?.11:0)));
+            m.cam.lookAt(pose(k * 3.93, v.gear === 1 ? -1.18 : -0.43, -3.4));
+            r.setRenderTarget(m.target);
+            r.render(world.scene, m.cam);
+          }
+          r.setRenderTarget(null);
+          v.shell.visible = oldShell;
+          world.scene.fog.density = density;
+          for (const m of this.items) m.face.visible = true;
+        }
+        display(r) {
+          if (!this.enabled) return;
+          r.autoClear = false;
+          for (const m of this.items) {
+            r.setViewport(...m.rect);
+            r.render(m.scene, this.flat);
+          }
+          r.setViewport(0, 0, innerWidth, innerHeight);
+          r.autoClear = true;
+        }
+      }
+      class CameraRig {
+        constructor() {
+          this.cam = new T.PerspectiveCamera(58, 1, 0.045, 360);
+          this.mode = 0;
+          this.look = 0;
+          this.intro = 1;
+          this.pointerLook = 0;
+          this.views = ["Góc nhìn sau", "Trong cabin", "Từ trên cao", "Toàn cảnh sân"];
+        }
+        update(v, h, dt) {
+          const side = this.pointerLook || Number(!!h.ArrowRight) - Number(!!h.ArrowLeft);
+          this.look = move(this.look, side, dt / K.view.lookTime);
+          let m = this.mode,
+            c = this.cam;
+          if (this.look) m = 1;
+          v.shell.visible = m !== 1;
+          $("sight").hidden = Math.abs(this.look) < 0.995;
+          $("leftMirror").classList.toggle("active", this.look < 0);
+          $("rightMirror").classList.toggle("active", this.look > 0);
+          let pose = (l, h, f) => v.root.localToWorld(new T.Vector3(l, h, -f));
+          let rev = v.gear === 1;
+          if (m === 0 && v.easy && rev) m = 2;
+          c.up.set(0, 1, 0);
+          if (m === 0) {
+            c.position.copy(pose(0, 4.05+D.height-1.475, rev ? 10.5 : -7.7));
+            c.lookAt(pose(0, 0.35, rev ? -4.3 : 5.45));
+          }
+          if (m === 0 && this.intro > 0) {
+            const t = this.intro * this.intro * (3 - 2 * this.intro);
+            c.position.copy(pose(-3.67 * t, 4.05+D.height-1.475 - 1.92 * t, -7.7 + 2.86 * t));
+            c.lookAt(pose(0, 0.35 + 0.63 * t, 5.45 - 4.24 * t));
+          }
+          if (m === 1) {
+            const angle = (this.look * Math.PI) / 2;
+            c.position.copy(pose(-0.34, K.view.eyeHeight, K.view.eye));
+            c.lookAt(
+              pose(
+                -0.34 + Math.sin(angle) * 5,
+                K.view.eyeHeight-.299 - 0.55 * Math.abs(this.look),
+                K.view.eye + Math.cos(angle) * 5,
+              ),
+            );
+          }
+          if (m === 2) {
+            c.position.copy(pose(0, 13, rev ? -0.57 : 1.2));
+            c.up.set(Math.sin(v.a), 0, -Math.cos(v.a));
+            c.lookAt(pose(0, 0, rev ? -0.57 : 1.2));
+          }
+          if (m === 3) {
+            c.position.set(-72, 231, -55);
+            c.up.set(-1, 0, 0);
+            c.lookAt(-72, 0, -55);
+          }
+        }
+      }
+      class HUD {
+        constructor(app) {
+          this.app = app;
+          this.controls();
+        }
+        controls() {
+          const easy = this.app.v.easy;
+          $("keys")
+            .querySelectorAll("div.row")
+            .forEach((el) => el.remove());
+          $("mode").innerHTML =
+            (easy ? "PRND · Ga êm" : "PRND · Ga trực tiếp") + '<span id="switchHint">B · Đổi</span>';
+          const rows = [
+            ["KeyA", "A", "Lái trái"],
+            ["KeyD", "D", "Lái phải"],
+            ["KeyQ", "Q", "Xi nhan T"],
+            ["KeyE", "E", "Xi nhan P"],
+            null,
+            ["ArrowUp", "↑", "Về P"],
+            ["ArrowDown", "↓", "Về D"],
+            ["KeyW", "W", "Ga tiến"],
+            ["KeyS", "S", "Ga lùi"],
+            ["Space", "Space", "Phanh"],
+            ["KeyV", "V", "Cảnh báo"],
+            null,
+            ["ShiftLeft", "Shift", "Rà phanh"],
+            ["KeyX", "X", "Trả lái"],
+          ];
+          this.keycaps = [];
+          $("pad").replaceChildren();
+          for (let row of rows) {
+            if (!row) {
+              const line = document.createElement("i");
+              line.className = "divider";
+              $("pad").append(line);
+              continue;
+            }
+            const [code, key, title] = row,
+              button = document.createElement("button");
+            button.dataset.key = code;
+            button.className = code.startsWith("Arrow") ? "arrows" : "";
+            button.innerHTML = "<span>" + title + "</span><kbd>" + key + "</kbd>";
+            button.title =
+              {
+                KeyQ: "Bật/tắt xi nhan trái",
+                KeyE: "Bật/tắt xi nhan phải",
+                KeyV: "Bật/tắt đèn nguy hiểm",
+                Space: "Giữ phanh và lăn chuột để đổi số",
+                ArrowUp: "Giữ phanh · D → N → R → P",
+                ArrowDown: "Giữ phanh · P → R → N → D",
+                ShiftLeft: "Giữ để rà phanh ở D hoặc R, không cần ga",
+                KeyX: "Đưa bánh lái về thẳng",
+                KeyW: "Giữ ga ở D",
+                KeyS: "Giữ ga ở R",
+              }[code] || title + " (" + key + ")";
+            this.app.input.bind(button, code);
+            $("pad").append(button);
+            this.keycaps.push([button, code]);
+          }
+          $("steps").innerHTML = "<i></i>".repeat(11);
+          $("tach").innerHTML = Array.from(
+            { length: 16 },
+            (_, i) => '<i style="height:' + (9 + i * 0.95) + 'px"></i>',
+          ).join("");
+          $("gear").innerHTML = [..."PRND"].map((k) => "<b>" + k + "</b>").join("");
+          Array.from($("gear").children).forEach((el, i) => {
+            el.title = "Giữ phanh khi chọn số " + el.textContent;
+            el.onclick = () => this.app.selectGear(i);
+          });
+          this.map = $("map").getContext("2d");
+          this.last = "";
+        }
+        drawMap() {
+          let large = this.app.mapOpen,
+            g = large ? $("bigMap").getContext("2d") : this.map,
+            { course: c, v, ex, s } = this.app;
+          let zoom = large ? 7 : 2;
+          g.setTransform(zoom, 0, 0, zoom, 0, 0);
+          g.clearRect(0, 0, 222, 187);
+          let XY = (p) => [55 - p.z * 0.985, 166 + p.x * 1.055];
+          g.strokeStyle = "#ffffff0b";
+          g.lineWidth = 0.6;
+          g.beginPath();
+          for (let i = 0; i < 230; i += 18) {
+            g.moveTo(i, 0);
+            g.lineTo(i, 190);
+            g.moveTo(0, i);
+            g.lineTo(222, i);
+          }
+          g.stroke();
+          g.lineJoin = "round";
+          g.lineCap = "round";
+          for (const lane of c.extras) {
+            g.beginPath();
+            for (const p of lane) g.lineTo(...XY(p));
+            g.strokeStyle = "#344860";
+            g.lineWidth = 4;
+            g.stroke();
+          }
+          for (let bay of c.bays) {
+            let [x, y] = XY(bay.p);
+            g.fillStyle = "#688396";
+            g.fillRect(x - bay.w / 2, y, bay.w, bay.d + 3);
+          }
+          for (let [w, color, end] of [
+            [5, "#41556c", Infinity],
+            [2, "#8fa6bd", Infinity],
+            [2, "#65a991", s.s],
+            [3, "#ffda43", s.s + 48],
+          ]) {
+            if (this.app.free && Number.isFinite(end)) continue;
+            g.beginPath();
+            for (let p of c.path) {
+              if (p.s > end) break;
+              if (color === "#ffda43" && p.s < s.s) continue;
+              g.lineTo(...XY(p));
+            }
+            g.strokeStyle = color;
+            g.lineWidth = w;
+            g.stroke();
+          }
+          if (large) {
+            for (let j = 4; j < c.total - 10; j += 15) {
+              let p = c.at(j);
+              g.save();
+              g.translate(...XY(p));
+              g.rotate(p.a);
+              g.beginPath();
+              g.moveTo(-1, -1.2);
+              g.lineTo(0.9, 0);
+              g.lineTo(-1, 1.2);
+              g.strokeStyle = "#edf7ff";
+              g.lineWidth = 0.62;
+              g.stroke();
+              g.restore();
+            }
+            Array.from($("legend").children).forEach((li, i) => (li.className = i === ex.i ? "current" : ""));
+          }
+          if (large) this.targets = [];
+          c.stages.forEach((st, i) => {
+            let pos = [
+                K.start,
+                K.walk,
+                K.ramp + 14,
+                K.tracks + 5,
+                c.light,
+                c.s0 + 9,
+                c.bay1,
+                c.rail,
+                c.fast + D.speedLen / 2,
+                c.bay2,
+                c.total - 5,
+              ][i],
+              [x, y] = XY(c.at(pos));
+            if (i === 10) {
+              x += 1;
+              y -= 5;
+            }
+            g.beginPath();
+            if (large) this.targets.push({ x, y, i });
+            g.arc(x, y, large ? 5 : 7, 0, 7);
+            g.fillStyle = i === ex.i ? "#ffda43" : i < ex.i && !this.app.free ? "#85f3ce" : "#354d66";
+            g.fill();
+            g.strokeStyle = "#14263b";
+            g.lineWidth = 1.6;
+            g.stroke();
+            g.textAlign = "center";
+            g.fillStyle = i === ex.i || (i < ex.i && !this.app.free) ? "#14263b" : "white";
+            g.font = large ? "bold 5.4px Arial" : "bold 9px Arial";
+            g.fillText(i + 1, x, y + (large ? 1.9 : 3));
+          });
+          g.save();
+          g.translate(...XY(v));
+          g.rotate(v.a);
+          if (large) g.scale(0.55, 0.55);
+          g.beginPath();
+          g.moveTo(9, 0);
+          g.lineTo(-7, -6);
+          g.lineTo(-4, 0);
+          g.lineTo(-7, 6);
+          g.closePath();
+          g.fillStyle = "#39e7ff";
+          g.fill();
+          g.strokeStyle = "#102239";
+          g.stroke();
+          g.restore();
+        }
+        modal() {
+          let { ex: e, j } = this.app;
+          $("modal").hidden = false;
+          $("result").textContent =
+            "Bài " + (e.i + 1) + " / 11　·　" + clock(e.time) + "　·　" + j.score + " điểm";
+          $("title").textContent = e.done ? (e.pass ? "ĐẠT" : "TRƯỢT") : "Tạm dừng";
+          $("log").innerHTML = [e.reason, ...j.log].filter(Boolean).join("<br>") || "Chưa có lỗi trừ điểm.";
+          if (this.app.free) {
+            $("result").textContent = "LÁI TỰ DO";
+            $("log").textContent =
+              "Mở sơ đồ bằng M để chọn nơi tập. R đặt lại xe tại điểm đã chọn. F2 trở về màn hình chọn chế độ.";
+          }
+          $("restart").hidden = e.done;
+          $("resume").textContent = e.done ? "Thi lại  ·  F2" : "Tiếp tục  ·  P";
+        }
+        update() {
+          let { v, ex: e, s, j, rig, t } = this.app,
+            i = e.i;
+          const put = (id, x) => {
+            let el = $(id);
+            if (el.textContent !== String(x)) el.textContent = x;
+          };
+          const free = this.app.free,
+            idle = e.state === "idle";
+          $("choose").hidden = !idle;
+          $("practice").hidden = idle || !free;
+          $("scorebox").hidden = idle || free;
+          put("num", free ? "M · Chọn" : pad(i + 1) + " / 11");
+          const junction = this.app.world.approach;
+          put(
+            "step",
+            junction ? "Ngã tư · Lượt " + (junction.index + 1) + " / 4" : "Bài " + pad(i + 1) + "  /  11",
+          );
+          put(
+            "name",
+            junction
+              ? ["Đi thẳng tới chữ S", "Đi thẳng tới ghép dọc", "Rẽ trái tới đường sắt", "Rẽ phải về đích"][
+                  junction.index
+                ]
+              : names[i],
+          );
+          if (free) {
+            put("step", "Lái tự do · Không chấm điểm");
+            put("name", names[this.app.spawnIndex]);
+          }
+          put("time", clock(e.time));
+          put("score", j.score);
+          put(
+            "view",
+            rig.look
+              ? rig.look < 0
+                ? "Nhìn trái"
+                : "Nhìn phải"
+              : v.easy && v.gear === 1 && rig.mode === 0
+                ? "Hỗ trợ lùi"
+                : rig.views[rig.mode],
+          );
+          $("score").style.color = j.score >= K.pass ? "var(--m)" : "#ff8777";
+          let target = this.app.world.approach?.stop ?? e.st.stop ?? e.st.exit;
+          if (target <= s.front) target = junction?.exit ?? e.st.exit;
+          put("dist", free ? "" : Math.max(0, target - s.front).toFixed(1) + " m");
+          // Khoảng hở đo từ cản trước, độc lập với lựa chọn camera hoặc chế độ.
+          let gap = Infinity;
+          const nose = point(v, 0, (D.car + D.base) / 2);
+          for (const mark of e.c.stopMarks) {
+            const p = e.c.at(mark),
+              [l, f] = local(p, nose);
+            if (Math.cos(v.a - p.a) > 0.8 && Math.abs(l) < D.road / 2 && f >= -8 && f < 0.85) gap = -f;
+          }
+          const show = Number.isFinite(gap) && !e.done && !e.emergency;
+          $("align").hidden = !show;
+          if (show) {
+            const ok = gap >= 0 && gap <= K.stopGap;
+            $("gap").style.color = ok ? "var(--m)" : gap < 0 ? "#ff9489" : "var(--y)";
+            put(
+              "gap",
+              (gap < 0 ? "Quá vạch" : ok ? "Trong vùng dừng" : "Còn cách vạch") +
+                " · " +
+                Math.round(Math.abs(gap) * 100) +
+                " cm",
+            );
+            $("cursor").style.left = clamp((gap + 0.5) * 50, 0, 99) + "%";
+          }
+          const smallSpeed = v.speed > 0.04 && v.speed < 8;
+          put("km", smallSpeed ? v.speed.toFixed(1) : Math.round(v.speed));
+          $("km").style.fontSize = smallSpeed ? "42px" : "";
+          put(
+            "angle",
+            Math.abs(v.steer) < 0.1
+              ? "Thẳng"
+              : (v.steer < 0 ? "◀ " : "▶ ") + Math.abs(v.steer).toFixed(1) + "°",
+          );
+          $("angle").style.color = Math.abs(v.steer) < 0.1 ? "var(--m)" : "var(--y)";
+          $("steerbar").title = "Góc bánh trước · X để trả lái";
+          $("steerbar").onclick = () => this.app.key("KeyX");
+          put("rpm", Math.round(v.rpm));
+          put(
+            "engine",
+            v.starting ? "Đang đề" : v.on ? (v.gear === 3 ? "D" + (v.auto + 1) : "Máy bật") : "Máy tắt",
+          );
+          $("mode").disabled = e.state !== "idle";
+          put("switchHint", idle ? "B · Đổi" : free ? "R · Tập lại" : "Đang thi");
+          const h = this.app.input.held;
+          for (let [el, k] of this.keycaps) {
+            if (k === "ArrowUp" || k === "ArrowDown") {
+              const next = v.gear + (k === "ArrowUp" ? -1 : 1);
+              const caption = next < 0 || next > 3 ? "Đã ở " + "PRND"[v.gear] : "Vào " + "PRND"[next];
+              if (el.firstChild.textContent !== caption) el.firstChild.textContent = caption;
+              el.classList.toggle("limit", next < 0 || next > 3);
+            }
+            const active =
+              k === "KeyQ" ? v.signal === -1 : k === "KeyE" ? v.signal === 1 : k === "KeyV" ? v.hazard : false;
+            el.classList.toggle("pressed", !!h[k] || (k === "ShiftLeft" && !!h.ShiftRight));
+            el.classList.toggle("latched", active);
+            if (["KeyQ", "KeyE", "KeyV"].includes(k)) el.setAttribute("aria-pressed", String(active));
+            el.classList.toggle(
+              "next",
+              v.on &&
+                ((!v.gear && !h.Space && k === "Space") ||
+                  (v.gear !== 3 && h.Space && v.speed <= K.lock && k === "ArrowDown") ||
+                  (v.gear === 1 && k === "KeyS") ||
+                  (v.gear === 3 && k === "KeyW")),
+            );
+          }
+          put(
+            "padTip",
+            v.feather
+              ? "Rà phanh · Mục tiêu " + K.assist.slow + " km/h"
+              : v.speed < 0.12 && Math.abs(v.steer) > 0.1
+                ? "Đang giữ góc · X để trả lái"
+                : idle
+                  ? "Bấm nút hoặc dùng bàn phím"
+                  : h.Space
+                    ? v.speed > K.lock
+                      ? "Đợi xe dừng hẳn"
+                      : "↑ ↓ hoặc lăn chuột để đổi số"
+                    : v.gear === 0
+                      ? "Giữ phanh trước khi vào số"
+                      : v.gear === 1
+                        ? "Đang lùi · Dùng S để ga"
+                        : "Giữ Space khi chuyển số",
+          );
+          $("toggleMirrors").classList.toggle("selected", this.app.mirrors.enabled);
+          $("toggleKeys").classList.toggle("selected", !$("keys").hidden);
+          $("notice").classList.toggle("start", idle || (!v.on && !v.starting && !e.done));
+          $("notice").tabIndex = $("notice").classList.contains("start") ? 0 : -1;
+          $("notice").setAttribute("role", $("notice").tabIndex === 0 ? "button" : "status");
+          $("steerpin").style.left = 50 + (48 * v.steer) / K.steer + "%";
+          put(
+            "brake",
+            h.Space
+              ? "Phanh " + Math.round(v.brake * 100) + "%"
+              : v.feather
+                ? "Rà " + Math.round(v.brake * 100) + "%"
+                : v.brake > 0.05
+                  ? "Phanh " + Math.round(v.brake * 100) + "%"
+                  : "Ga " + Math.round(v.gas * 100) + "%",
+          );
+          for (let [k, id] of [
+            [-1, "L"],
+            [1, "R"],
+          ])
+            $(id).style.color = (v.hazard || v.signal === k) && v.blink ? "#72ffae" : "#546679";
+          Array.from($("steps").children).forEach(
+            (m, n) => (m.style.background = n === i ? "#ffda43" : n < i ? "#85f3ce" : "#ffffff29"),
+          );
+          Array.from($("gear").children).forEach((m, n) => (m.className = n === v.gear ? "on" : ""));
+          Array.from($("tach").children).forEach(
+            (m, n) => (m.style.background = n < v.rpm / 375 ? (n >= 10 ? "#ff765f" : "#ffda43") : "#ffffff30"),
+          );
+          $("notice").style.background = e.emergency && !e.emergency.clear ? "#a82121" : "";
+          let str =
+            !e.emergency &&
+            !e.c.turns.some((q) => q.s > s.front && q.s - s.front < 12) &&
+            !this.app.world.approach &&
+            t < this.app.speakUntil &&
+            (v.on || v.starting)
+              ? e.msg
+              : e.guide();
+          if (free) {
+            str = idle
+              ? "Nhấn <kbd>Enter</kbd> để lái tự do · <kbd>M</kbd> chọn nơi tập"
+              : v.starting
+                ? "Đang khởi động…"
+                : !v.gear
+                  ? "Giữ <kbd>Space</kbd> · Nhấn <kbd>↓</kbd> 3 lần để vào D"
+                  : v.gear === 2
+                    ? "Giữ phanh khi chuyển số"
+                    : s.park && v.holding
+                      ? "Xe đã nằm trong ô đỗ"
+                      : v.gear === 1
+                        ? "Số R · <kbd>S</kbd> lùi · <kbd>Space</kbd> phanh"
+                        : "<kbd>W</kbd> ga · <kbd>Space</kbd> phanh · <kbd>A</kbd> <kbd>D</kbd> nhìn hai bên";
+          }
+          if (idle) str = (free ? "Bắt đầu lái tự do" : "Bắt đầu thi") + " <kbd>Enter</kbd>";
+          if (
+            !idle &&
+            v.on &&
+            v.feather &&
+            !e.emergency &&
+            !e.done &&
+            !this.app.world.approach &&
+            (!show || gap > 0.8)
+          )
+            str = "Rà phanh · " + K.assist.slow + " km/h · <kbd>Space</kbd> dừng hẳn";
+          if (this.last !== str) {
+            $("sub").innerHTML = str;
+            this.last = str;
+          }
+          if (t > this.app.alertUntil) $("toast").hidden = true;
+          $("debug").hidden = !this.app.debug;
+          if (this.app.debug)
+            put(
+              "debug",
+              "SENSOR  ·  " +
+                e.state +
+                "\nS " +
+                s.s.toFixed(2) +
+                " m  |  L " +
+                s.l.toFixed(2) +
+                " m\nGóc lái " +
+                v.steer.toFixed(1) +
+                "°  |  Dốc " +
+                (v.pitch / rad).toFixed(1) +
+                "°\nVạch " +
+                Number(s.line) +
+                "  |  Lề " +
+                Number(s.out) +
+                "  |  Đỗ " +
+                Number(!!s.park) +
+                "\n" +
+                s.patches
+                  .map((p, i) => "B" + (i + 1) + "  " + p.x.toFixed(2) + " / " + p.z.toFixed(2))
+                  .join("\n"),
+            );
+          this.drawMap();
+        }
+      }
+      class Main {
+        constructor() {
+          setupGarage(this);
+          this.audio = new Audio();
+          this.course = new Course();
+          this.world = new World(this.course);
+          this.v = new Vehicle(this.world.scene);
+          this.v.easy = K.assist.enabled;
+          this.rig = new CameraRig();
+          this.mirrors = new Mirrors(this.v);
+          for (const { el, side } of this.mirrors.items) {
+            el.onpointerdown = (e) => {
+              if (this.mapOpen || this.paused || this.ex.done) return;
+              el.setPointerCapture(e.pointerId);
+              this.rig.pointerLook = side;
+            };
+            el.onlostpointercapture = el.onpointercancel = () => (this.rig.pointerLook = 0);
+          }
+          this.free = false;
+          this.spawnIndex = 0;
+          this.input = new Input(this);
+          this.hud = new HUD(this);
+          $("legend").innerHTML = names.map((n, i) => "<li><b>" + pad(i + 1) + "</b>" + n + "</li>").join("");
+          const ignition = () => {
+            if (!this.v.on && !this.v.starting) {
+              this.audio.init();
+              this.key("Enter");
+              $("notice").blur();
+            }
+          };
+          $("notice").onclick = ignition;
+          $("notice").onkeydown = (e) => {
+            if (e.code === "Space" || e.code === "Enter") {
+              e.preventDefault();
+              e.stopPropagation();
+              ignition();
+            }
+          };
+          $("practice").onclick = () => this.key("KeyM");
+          $("mapbox").onclick = $("closeMap").onclick = () => this.key("KeyM");
+          $("bigMap").onclick = (ev) => {
+            if (!this.free || !this.mapOpen) return;
+            const b = $("bigMap").getBoundingClientRect(),
+              scale = Math.min(b.width / 222, b.height / 187);
+            const x = (ev.clientX - b.left - b.width / 2) / scale + 111,
+              y = (ev.clientY - b.top - b.height / 2) / scale + 93.5;
+            const target = this.hud.targets.find((p) => Math.hypot(p.x - x, p.y - y) < 7);
+            if (target) this.jump(target.i);
+          };
+          for (const [id, free] of [
+            ["freeMode", true],
+            ["examMode", false],
+          ]) {
+            $(id).onclick = () => {
+              this.chooseMode(free);
+              $(id).blur();
+            };
+          }
+          Array.from($("legend").children).forEach(
+            (el, index) =>
+              (el.onclick = () => {
+                if (this.free && this.mapOpen) this.jump(index);
+              }),
+          );
+          this.parkingLines = [-1, 1].map((k) => {
+            let geo = new T.BufferGeometry();
+            geo.setAttribute("position", new T.BufferAttribute(new Float32Array(3 * 64), 3));
+            let indices = [];
+            for (let i = 0; i < 64; i += 4) indices.push(i, i + 1, i + 2, i + 2, i + 1, i + 3);
+            geo.setIndex(indices);
+            let line = new T.Mesh(
+              geo,
+              new T.MeshBasicMaterial({
+                color: 0x18f1d3,
+                side: T.DoubleSide,
+                transparent: true,
+                opacity: 0.94,
+                depthWrite: false,
+              }),
+            );
+            line.frustumCulled = false;
+            this.world.scene.add(line);
+            return { k, line };
+          });
+          this.renderer = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+          document.body.prepend(this.renderer.domElement);
+          this.reset();
+          this.resize();
+          addEventListener("resize", () => this.resize());
+          for (let [id, key] of [
+            ["mode", "KeyB"],
+            ["toggleKeys", "KeyH"],
+            ["hideKeys", "KeyH"],
+            ["keysBtn", "KeyH"],
+            ["toggleMirrors", "KeyG"],
+            ["viewBtn", "KeyC"],
+            ["mirrorBtn", "KeyG"],
+            ["sound", "AudioToggle"],
+            ["cam", "KeyC"],
+            ["pause", "KeyP"],
+            ["resume", "KeyP"],
+            ["restart", "F2"],
+          ])
+            $(id).onclick = () => {
+              this.audio.init();
+              this.key(id === "resume" && this.ex.done ? "F2" : key);
+              $(id).blur();
+            };
+          this.last = performance.now();
+          this.acc = 0;
+          requestAnimationFrame((t) => this.frame(t));
+        }
+        resize() {
+          let scale = Math.min(1, innerWidth / 1080, innerHeight / 730);
+          $("ui").style.cssText =
+            "width:" +
+            innerWidth / scale +
+            "px;height:" +
+            innerHeight / scale +
+            "px;transform:scale(" +
+            scale +
+            ")";
+          this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+          this.renderer.setSize(innerWidth, innerHeight);
+          this.rig.cam.aspect = innerWidth / innerHeight;
+          this.rig.cam.updateProjectionMatrix();
+          this.mirrors.layout();
+        }
+        openGarage(){
+          if(this.mapOpen||this.paused||this.ex.done)return;
+          if(this.ex.state!=="idle"||this.v.starting||this.v.on){
+            this.alert("Nhấn F2 để về màn hình đầu, sau đó nhấn J để đổi xe.");
+            return;
+          }
+          this.input.clear();
+          Array.from($("fleet").children).forEach((el,i)=>el.setAttribute("aria-pressed",String(i===model.id)));
+          $("garage").showModal();
+          $("fleet").children[model.id].focus();
+        }
+        changeCar(m){
+          const old=this.v;
+          configureCar(m);
+          this.v=new Vehicle(this.world.scene);
+          this.v.easy=old.easy;
+          this.mirrors.items.forEach((item,i)=>{
+            item.face=this.v.sideGlass[i];
+            item.face.material.map=item.target.texture;
+            const uv=item.face.geometry.attributes.uv;
+            for(let j=0;j<uv.count;j++)uv.setX(j,1-uv.getX(j));
+          });
+          this.world.scene.remove(old.root);
+          const materials=new Set();
+          old.root.traverse(o=>{
+            if(!o.isMesh)return;
+            o.geometry.dispose();
+            materials.add(o.material);
+          });
+          for(const mat of materials){
+            if(mat.map?.isCanvasTexture)mat.map.dispose();
+            mat.dispose();
+          }
+          this.world.alignStops();
+          this.reset();
+          this.hud.update();
+        }
+        chooseMode(free) {
+          if (this.ex.state !== "idle") return;
+          this.free = free;
+          this.spawnIndex = 0;
+          this.reset();
+          this.hud.update();
+        }
+        jump(index) {
+          const started = this.ex.state === "practice" && this.v.on;
+          const mode = this.rig.mode;
+          this.spawnIndex = index;
+          this.reset();
+          this.rig.mode = mode;
+          if (started) {
+            this.v.on = true;
+            this.ex.state = "practice";
+          }
+          this.hud.update();
+        }
+        reset() {
+          window.speechSynthesis?.cancel();
+          this.v.reset();
+          this.s = new Sensors(this.course);
+          if (this.free) {
+            const pos = this.course.practicePoints[this.spawnIndex];
+            Object.assign(this.v, this.course.at(pos));
+            this.s.hint = pos;
+            this.s.practiceRead(this.v);
+          } else this.s.read(this.v);
+          this.world.update(0, this.s.front);
+          this.j = new Judge(this);
+          this.ex = new Examiner(this);
+          this.ex.i = this.free ? this.spawnIndex : 0;
+          $("atlas").classList.toggle("practice", this.free);
+          $("legendTitle").textContent = this.free ? "Chọn bài để đặt xe tại đây" : "Lộ trình 11 bài";
+          $("routeKey").hidden = this.free;
+          $("freeKey").hidden = !this.free;
+          $("bigMap").style.cursor = this.free ? "pointer" : "default";
+          $("freeMode").setAttribute("aria-pressed", String(this.free));
+          $("examMode").setAttribute("aria-pressed", String(!this.free));
+          this.t = 0;
+          this.alertUntil = this.speakUntil = 0;
+          this.mapOpen = false;
+          $("atlas").hidden = true;
+          this.rig.intro = this.spawnIndex === 0 ? 1 : 0;
+          this.rig.mode = 0;
+          this.rig.look = this.rig.pointerLook = 0;
+          this.mirrors.next = 0;
+          this.paused = false;
+          this.input.clear();
+          $("modal").hidden = $("toast").hidden = true;
+        }
+        alert(msg) {
+          $("toast").textContent = msg;
+          $("toast").hidden = false;
+          this.alertUntil = this.t + 2.6;
+          this.audio.tone(335, 0.32, 0.11, "square");
+        }
+        pause() {
+          this.input.clear();
+          this.paused = !this.paused;
+          if (this.paused) {
+            this.hud.modal();
+            window.speechSynthesis?.pause();
+          } else {
+            $("modal").hidden = true;
+            window.speechSynthesis?.resume();
+          }
+        }
+        selectGear(i) {
+          if (this.paused || this.mapOpen || this.ex.done) return;
+          const v = this.v;
+          while (v.gear !== i) {
+            const error = v.shift(Math.sign(i - v.gear), this.input.held);
+            if (error) {
+              this.alert(error);
+              break;
+            }
+          }
+        }
+        key(k) {
+          let v = this.v;
+          if(k==="KeyJ")return this.openGarage();
+          if (k === "F2") {
+            this.spawnIndex = 0;
+            return this.reset();
+          }
+          if (this.ex.done) return;
+          if (!this.paused && (k === "KeyM" || (this.mapOpen && k === "Escape"))) {
+            this.mapOpen = !this.mapOpen;
+            $("atlas").hidden = !this.mapOpen;
+            this.input.clear();
+            this.hud.drawMap();
+            return;
+          }
+          if (this.mapOpen) return;
+          if (k === "KeyP" || k === "Escape") return this.pause();
+          if (this.paused) return;
+          if (k === "KeyT") {
+            this.chooseMode(!this.free);
+            return;
+          }
+          if (k === "KeyR" && this.free) {
+            this.jump(this.spawnIndex);
+            return;
+          }
+          if (k === "KeyB" && this.ex.state === "idle") {
+            v.easy = !v.easy;
+            this.reset();
+            this.input.clear();
+            this.hud.controls();
+            return;
+          }
+          if (k === "AudioToggle") {
+            this.audio.enabled = !this.audio.enabled;
+            $("sound").title = this.audio.enabled ? "Tắt âm thanh" : "Bật âm thanh";
+            $("sound").style.opacity = this.audio.enabled ? 1 : 0.5;
+            if (!this.audio.enabled) window.speechSynthesis?.cancel();
+          }
+          if (k === "KeyH") {
+            $("keys").hidden = !$("keys").hidden;
+          }
+          if (k === "KeyC") this.rig.mode = (this.rig.mode + 1) % 4;
+          if (k === "F3") this.debug = !this.debug;
+          if (k === "Enter" || k === "NumpadEnter") {
+            v.start(this.audio);
+            if (this.free) this.ex.state = "practice";
+            else this.ex.begin();
+          }
+          if (k === "KeyX") {
+            v.centering = true;
+            return;
+          }
+          if (k === "KeyV") {
+            v.hazard = !v.hazard;
+            v.signal = 0;
+            this.ex.hazardKey(v.hazard);
+          }
+          if (k === "KeyG") {
+            this.mirrors.enabled = !this.mirrors.enabled;
+            this.mirrors.layout();
+            this.mirrors.next = 0;
+          }
+          if (["KeyQ", "KeyE"].includes(k) && !v.hazard) {
+            const side = k === "KeyQ" ? -1 : 1;
+            v.signal = v.signal === side ? 0 : side;
+          }
+          if ((k === "KeyS" && v.gear !== 1) || (k === "KeyW" && v.gear !== 3))
+            this.alert("Dừng hẳn, giữ Space và dùng ↑ ↓ để vào " + (k === "KeyS" ? "R" : "D"));
+          if (k === "ArrowUp" || k === "ArrowDown") {
+            let warning = v.shift(k === "ArrowDown" ? 1 : -1, this.input.held);
+            if (warning) this.alert(warning);
+          }
+        }
+        tick() {
+          this.t += K.dt;
+          this.world.update(this.t, this.s.front);
+          let v = this.v,
+            old = { x: v.x, z: v.z, a: v.a };
+          v.tick(K.dt, this.input.held, this.free || (this.ex.i === 8 && this.s.front >= this.course.fast));
+          if (this.free) {
+            this.s.practiceRead(v);
+            if (this.s.hit || this.s.wall || this.s.out) {
+              Object.assign(v, old);
+              v.v = v.gas = 0;
+              this.s.practiceRead(v);
+              if (this.t > this.alertUntil) {
+                $("toast").textContent = "Đã chạm mép sân hoặc vật cản · R để đặt lại xe";
+                $("toast").hidden = false;
+                this.alertUntil = this.t + 1.7;
+              }
+            }
+            return;
+          }
+          this.s.read(v);
+          // Chặn thân xe ở gờ cuối ô đỗ. Khi va mạnh, mất lực kéo và phải đề lại.
+          if (this.s.wall) {
+            if (v.speed > K.impact && v.on) v.stallEngine();
+            Object.assign(v, old);
+            v.v = 0;
+            this.s.read(v);
+          }
+          this.ex.tick(K.dt);
+        }
+        // Vệt dự kiến theo góc bánh trước. Khi lùi hiển thị quỹ đạo hai bánh sau.
+        drawTrail() {
+          const v = this.v,
+            rev = v.gear === 1;
+          const show =
+            v.on &&
+            !this.ex.done &&
+            !this.mapOpen &&
+            (rev || v.gear === 3) &&
+            v.speed < 7 &&
+            (v.feather || v.holding || rev || Math.abs(v.steer) > 1);
+          for (const { k, line } of this.parkingLines) {
+            line.visible = show;
+            if (!show) continue;
+            const curve = Math.tan(v.steer * rad) / D.base;
+            const attr = line.geometry.attributes.position;
+            for (let i = 0; i < attr.count / 2; i++) {
+              const ds =
+                (rev ? -1 : 1) * (0.45 + ((Math.floor(i / 2) + (i % 2) * 0.63) * K.assist.trailLength) / 16);
+              const a = curve * ds;
+              const p = point(
+                v,
+                Math.abs(curve) > 0.00001 ? (1 - Math.cos(a)) / curve : 0,
+                Math.abs(curve) > 0.00001 ? Math.sin(a) / curve : ds,
+              );
+              p.a += a;
+              for (let side of [0, 1]) {
+                const w = point(
+                  p,
+                  (k * (rev ? D.rearTrack : D.frontTrack)) / 2 + (side - 0.5) * 0.067,
+                  rev ? 0 : D.base,
+                );
+                attr.setXYZ(i * 2 + side, w.x, groundHeight(w.x, w.z) + 0.069, w.z);
+              }
+            }
+            attr.needsUpdate = true;
+          }
+        }
+        frame(now) {
+          this.acc += Math.min(0.25, (now - this.last) / 1000);
+          this.last = now;
+          while (this.acc >= K.dt) {
+            if (!this.mapOpen && !this.paused && !this.ex.done) this.tick();
+            this.acc -= K.dt;
+          }
+          this.audio.update(this.v, this.t, this.mapOpen || this.paused || this.ex.done);
+          this.v.draw(this.t);
+          this.drawTrail();
+          this.rig.intro = move(
+            this.rig.intro,
+            this.ex.state === "idle" && this.spawnIndex === 0 ? 1 : 0,
+            Math.min(0.1, (now - (this.prevCam ?? now)) / 1000) * 1.6,
+          );
+          this.rig.update(this.v, this.input.held, Math.min(0.1, (now - (this.prevCam ?? now)) / 1000));
+          this.prevCam = now;
+          if (this.free) this.world.guideMarks.forEach((g) => (g.visible = false));
+          else this.world.arrows(this.s.front);
+          this.world.scene.fog.density = this.rig.mode === 3 ? 0.001 : 0.006;
+          if (!this.next || now >= this.next) {
+            this.hud.update();
+            this.next = now + 40;
+          }
+          this.mirrors.capture(this, now);
+          this.renderer.render(this.world.scene, this.rig.cam);
+          this.mirrors.display(this.renderer);
+          requestAnimationFrame((t) => this.frame(t));
+        }
+      }
+      let app;
+      try {
+        if (!T) throw Error("Cần kết nối Internet để tải Three.js r128. Hãy kết nối và tải lại trang.");
+        app = new Main();
+      } catch (err) {
+        $("toast").hidden = false;
+        $("toast").textContent = err.message;
+        console.error(err);
+      }
+    </script>
+  </body>
+</html>
+
