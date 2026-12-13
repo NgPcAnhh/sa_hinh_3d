@@ -5462,7 +5462,7 @@
           $("straightLook").textContent=heading===null?"Dựng máy lên":"Căn giữa";
           zero=heading;
           headLook=0;
-          status.textContent=zero===null?"Dựng máy lên, hướng màn hình về phía bạn.":"Đã căn giữa · Xoay máy để nhìn trong cabin.";
+          status.textContent=zero===null?"Dựng máy lên, hướng màn hình về phía bạn.":"Xoay 30° để nhìn sang bên. Trở về trong 20° để nhìn thẳng.";
         }
         function orientation(e){
           if(!tracking||![e.alpha,e.beta,e.gamma].every(Number.isFinite))return;
@@ -5478,7 +5478,10 @@
           heading=e.alpha+Math.atan2(x,y)/rad;
           if(zero===null)centerView();
           const delta=((zero-heading+900)%360)-180;
-          headLook=Math.sign(delta)*clamp((Math.abs(delta)-5)/35,0,1);
+          // Separate entry and return angles prevent flicker near the threshold.
+          const turnAt=30,centerAt=20;
+          if(Math.abs(delta)>=turnAt)headLook=Math.sign(delta);
+          else if(delta*headLook<=centerAt)headLook=0;
         }
         function setTracking(on,message){
           tracking=on;
