@@ -876,15 +876,8 @@
       #pad .limit {
         opacity: 0.48;
       }
-      #pad button[data-key="ShiftLeft"] {
-        padding-inline: 5px;
-        font-size: 11.5px;
-      }
-      #pad button[data-key="ShiftLeft"].pressed {
-        color: #93ffd8;
-        border-color: #6dffca;
-        background: #16725d;
-      }
+      #pad button[data-key="KeyX"]{grid-column:1/-1}
+      #pad button[data-key="Space"].pressed{background:linear-gradient(to right,#c53842 var(--force),#512331 var(--force))}
       #modal #restart {
         background: #ffffff12;
         color: white;
@@ -953,6 +946,8 @@
         #hazardPad svg{width:19px;height:18px}
         #speedText{font-size:11px}
       }
+      #controls #driveInfo{display:flex;gap:5px;justify-content:center;align-items:center;flex:1.55;background:#0c2131;border-color:#294359}
+      #controls #driveInfo span+span{color:#bacfde;font-size:17px}
       #speedText{white-space:nowrap;color:#89f2d6;font-weight:bold;text-align:center}
       #phMain{display:grid;grid-template-columns:43fr 20fr 37fr;gap:9px;min-height:0}
       .phCol{display:grid;gap:6px;grid-auto-rows:1fr;min-height:0;min-width:0}
@@ -1004,10 +999,10 @@
       </form>
       <div id="controls" hidden>
         <div class="phrow">
-          <span id="speedText">P · 0 km/h</span>
           <button data-act="KeyQ">◀ Trái</button>
+          <button id="driveInfo" aria-label="Tốc độ và cài đặt" aria-haspopup="dialog"><span id="speedText">P · 0 km/h</span><span aria-hidden="true">⚙</span></button>
           <button id="hazardPad" data-act="KeyV" aria-label="Đèn khẩn cấp" aria-pressed="false"><svg viewBox="0 0 32 28" aria-hidden="true"><path d="M16 2 30 26H2Z M16 11 10 22H22Z"/></svg><span>Khẩn cấp</span></button>
-          <button data-act="KeyE">Phải ▶</button><button id="more">☰ Menu</button>
+          <button data-act="KeyE">Phải ▶</button>
         </div>
         <div id="phMain">
           <div id="rimBox">
@@ -1029,7 +1024,7 @@
           </div>
           <div class="phCol">
             <div class="phrow" id="transmission"><button data-act="P">P</button><button data-act="R">R</button><button data-act="N">N</button><button data-act="D">D</button></div>
-            <div id="pedals"><button id="brakePedal" data-hold="Space">PHANH<span id="pressureLabel">Giữ hoặc kéo ↓</span></button><button data-hold="gas">GA</button></div>
+            <div id="pedals"><button id="brakePedal" data-hold="Space">PHANH<span id="pressureLabel">Giữ để dừng</span></button><button data-hold="gas">GA</button></div>
           </div>
         </div>
         <div class="phrow"><button data-act="KeyC">Góc nhìn</button><button data-act="KeyG">Gương</button><button data-act="KeyP">Tạm dừng</button></div>
@@ -1257,7 +1252,6 @@
           enabled: true,
           forward: 17,
           reverse: 6,
-          slow: 2,
           parkingSteer: 43,
           selfCenterSpeed: 7,
           trailLength: 4.4,
@@ -2558,6 +2552,10 @@
             };
         }
       }
+      // Cùng một đường tăng lực cho phím Space, nút trên màn hình và điện thoại.
+      function brakePressure(seconds){
+        return .18+.82*clamp((seconds-.16)/.72,0,1);
+      }
       class Vehicle {
         constructor(scene) {
           this.root = group(scene);
@@ -3269,7 +3267,7 @@
             signal: 0,
             steer: 0,
             centering: false,
-            feather: false,
+            brakeTime: 0,
             gas: 0,
             brake: 0,
             rpm: 0,
@@ -3306,7 +3304,7 @@
           if (!this.on) return "Hãy khởi động và chờ máy nổ";
           this.v = this.gas = 0;
           this.gear = g;
-          this.brake = 1;
+          this.brake = Math.max(this.brake,brakePressure(this.brakeTime));
         }
         tick(dt, h, fastZone = false) {
           if (this.starting) {
@@ -3317,13 +3315,9 @@
             cfg = K.assist;
           const dir = this.gear === 3 ? 1 : this.gear === 1 ? -1 : 0;
           const axis = Number(!!h.KeyD) - Number(!!h.KeyA);
-          // Rà phanh độc lập với ga, dùng cho cả hai mức trợ lực. Space luôn ưu tiên.
-          this.feather = !!(dir && this.on && !h.Space && (h.ShiftLeft || h.ShiftRight));
-          const slow = this.feather;
-          const throttle = this.on && !h.Space && !slow && (dir === 1 ? h.KeyW : dir === -1 && h.KeyS);
-          this.targetSpeed = slow
-            ? cfg.slow
-            : throttle
+          this.brakeTime=h.Space?this.brakeTime+dt:0;
+          const throttle=this.on && !h.Space && (dir===1?h.KeyW:dir===-1 && h.KeyS);
+          this.targetSpeed=throttle
               ? dir < 0
                 ? cfg.reverse
                 : fastZone
@@ -3341,7 +3335,7 @@
           } else {
             this.gas = move(this.gas, throttle ? 1 : 0, dt * (throttle ? 1.15 : 4));
           }
-          if (slow || h.Space) this.gas = 0;
+          if (h.Space) this.gas = 0;
           // Nhấn ngắn để chỉnh nhẹ, giữ phím để lấy hết góc cua.
           this.steerTime = axis && axis === this.previousAxis ? this.steerTime + dt : 0;
           this.previousAxis = axis;
@@ -3380,15 +3374,9 @@
               Math.max((this.gas * K.accel) / (1 + u * 0.055), clamp((creep - this.v * dir) * 1.7, 0, K.pull));
           }
           let drag = 0.055 + 0.004 * u * u + (dir && this.on && u > K.creep / 3.6 ? 0.55 * (1 - this.gas) : 0);
-          // Bù lực bò và độ dốc bằng lực phanh biến thiên, không gán trực tiếp vận tốc.
-          const gravity = K.g * Math.sin(this.pitch);
-          const bias = dir * (pull - gravity) - drag;
-          const brakeGoal = h.Space
-            ? (h.pedal ?? 1)
-            : slow
-              ? clamp((bias + 2.85 * (this.v * dir - cfg.slow / 3.6)) / K.brake, 0, 0.43)
-              : 0;
-          this.brake = move(this.brake, brakeGoal, dt / (h.Space ? K.brakeRise : slow ? 0.44 : 0.18));
+          const gravity=K.g*Math.sin(this.pitch);
+          const brakeGoal=h.Space?Math.max(brakePressure(this.brakeTime),h.pedal??0):0;
+          this.brake=move(this.brake,brakeGoal,dt/(h.Space?K.brakeRise:.18));
           this.v = this.gear
             ? move(this.v + (pull - K.g * Math.sin(this.pitch)) * dt, 0, (drag + this.brake * K.brake) * dt)
             : 0;
@@ -4200,9 +4188,9 @@
           if (v.easy) {
             if ([1, 2, 7].includes(i) && !f.stop && gap >= 0 && gap < 8) {
               const distance = gap.toFixed(2) + " m";
-              const brakingDistance = (v.v * v.v) / (2 * K.brake) + Math.abs(v.v) * (K.brakeRise / 2 + (this.app.phoneInput ? .54 : .18));
+              const brakingDistance = (v.v * v.v) / (2 * K.brake) + Math.abs(v.v) * (K.brakeRise / 2 + .54);
               if (gap <= brakingDistance + 0.28) return "Phanh <kbd>Space</kbd> · Còn " + distance;
-              return "Giữ <kbd>Shift</kbd> rà phanh · Còn " + distance;
+              return "Nhấn nhẹ <kbd>Space</kbd> để rà · Còn " + distance;
             }
           }
           if (i === 0 && v.signal !== -1 && gap > 0) return "Bật xi nhan trái <kbd>Q</kbd> để xuất phát";
@@ -4402,7 +4390,6 @@
             ["Space", "Space", "Phanh"],
             ["KeyV", "V", "Khẩn cấp"],
             null,
-            ["ShiftLeft", "Shift", "Rà phanh"],
             ["KeyX", "X", "Trả lái"],
           ];
           this.keycaps = [];
@@ -4424,10 +4411,9 @@
                 KeyQ: "Bật/tắt xi nhan trái",
                 KeyE: "Bật/tắt xi nhan phải",
                 KeyV: "Bật/tắt đèn nguy hiểm",
-                Space: "Giữ phanh và lăn chuột để đổi số",
+                Space: "Nhấn ngắn để rà, giữ lâu để dừng hẳn",
                 ArrowUp: "Giữ phanh · D → N → R → P",
                 ArrowDown: "Giữ phanh · P → R → N → D",
-                ShiftLeft: "Giữ để rà phanh ở D hoặc R, không cần ga",
                 KeyX: "Đưa bánh lái về thẳng",
                 KeyW: "Giữ ga ở D",
                 KeyS: "Giữ ga ở R",
@@ -4690,7 +4676,8 @@
             }
             const active =
               k === "KeyQ" ? v.signal === -1 : k === "KeyE" ? v.signal === 1 : k === "KeyV" ? v.hazard : false;
-            el.classList.toggle("pressed", !!h[k] || (k === "ShiftLeft" && !!h.ShiftRight));
+            el.classList.toggle("pressed",!!h[k]);
+            if(k==="Space")el.style.setProperty("--force",Math.round(v.brake*100)+"%");
             el.classList.toggle("latched", active);
             if(k==="KeyV")el.classList.toggle("flash",v.hazard&&v.blink);
             if (["KeyQ", "KeyE", "KeyV"].includes(k)) el.setAttribute("aria-pressed", String(active));
@@ -4705,12 +4692,12 @@
           }
           put(
             "padTip",
-            v.feather
-              ? "Rà phanh · Mục tiêu " + K.assist.slow + " km/h"
+            h.Space && v.speed>K.lock
+              ? "Lực phanh "+Math.round(v.brake*100)+"% · Giữ để dừng"
               : v.speed < 0.12 && Math.abs(v.steer) > 0.1
                 ? "Đang giữ góc · X để trả lái"
                 : idle
-                  ? "Bấm nút hoặc dùng bàn phím"
+                  ? "Chạm để rà · Giữ phanh để dừng"
                   : h.Space
                     ? v.speed > K.lock
                       ? "Đợi xe dừng hẳn"
@@ -4731,8 +4718,7 @@
             "brake",
             h.Space
               ? "Phanh " + Math.round(v.brake * 100) + "%"
-              : v.feather
-                ? "Rà " + Math.round(v.brake * 100) + "%"
+
                 : v.brake > 0.05
                   ? "Phanh " + Math.round(v.brake * 100) + "%"
                   : "Ga " + Math.round(v.gas * 100) + "%",
@@ -4774,16 +4760,6 @@
                         : "<kbd>W</kbd> ga · <kbd>Space</kbd> phanh · <kbd>←</kbd> <kbd>→</kbd> nhìn hai bên";
           }
           if (idle) str = (free ? "Bắt đầu lái tự do" : "Bắt đầu thi") + " <kbd>Enter</kbd>";
-          if (
-            !idle &&
-            v.on &&
-            v.feather &&
-            !e.emergency &&
-            !e.done &&
-            !this.app.world.approach &&
-            (!show || gap > 0.8)
-          )
-            str = "Rà phanh · " + K.assist.slow + " km/h · <kbd>Space</kbd> dừng hẳn";
           const park=s.parking;
           const activeBay=park && (free || (i===6 || i===9) && park.bay.parallel===(i===9));
           const parkingNow=activeBay && !idle && v.on && !e.done && !e.emergency &&
@@ -4817,10 +4793,10 @@
             else if(v.on && v.gear===2 && !e.done && !e.emergency)str="Giữ Phanh rồi chọn D hoặc R";
             else if(free && str.includes("km/h")===false && str.includes("<kbd>W</kbd>"))str="Giữ Ga để tiến · Kéo vô lăng để đánh lái";
             else if(free && str.includes("<kbd>S</kbd>"))str="Số R · Giữ Ga để lùi, Phanh để dừng";
-            str=str.replaceAll("nguy hiểm V","khẩn cấp △").replaceAll("Tắt đèn V","Tắt đèn khẩn cấp △").replaceAll("Giữ <kbd>Shift</kbd> rà phanh","Chạm nhẹ Phanh").replaceAll("Phanh <kbd>Space</kbd>","Kéo Phanh xuống").replaceAll("nhấn ↑ 2 lần vào R","chọn R").replaceAll("Nhấn <kbd>↓</kbd> 2 lần để ra ô bằng D","Chọn D để ra ô").replaceAll("xi nhan trái <kbd>Q</kbd>","xi nhan trái").replaceAll("Xi nhan Q","Xi nhan trái").replaceAll("Xi nhan E","Xi nhan phải").replaceAll("nguy hiểm V","nguy hiểm △").replaceAll("<kbd>W</kbd>","<kbd>Ga</kbd>");
+            str=str.replaceAll("nguy hiểm V","khẩn cấp △").replaceAll("Tắt đèn V","Tắt đèn khẩn cấp △").replaceAll("Nhấn nhẹ <kbd>Space</kbd> để rà","Chạm Phanh để rà").replaceAll("Phanh <kbd>Space</kbd>","Giữ Phanh để dừng").replaceAll("nhấn ↑ 2 lần vào R","chọn R").replaceAll("Nhấn <kbd>↓</kbd> 2 lần để ra ô bằng D","Chọn D để ra ô").replaceAll("xi nhan trái <kbd>Q</kbd>","xi nhan trái").replaceAll("Xi nhan Q","Xi nhan trái").replaceAll("Xi nhan E","Xi nhan phải").replaceAll("nguy hiểm V","nguy hiểm △").replaceAll("<kbd>W</kbd>","<kbd>Ga</kbd>");
           }
           if (this.last !== str) {
-            $("sub").innerHTML = this.app.phoneInput ? str.replaceAll("Space","Phanh").replaceAll("Enter","Bắt đầu").replaceAll("Shift","Rà phanh").replaceAll("↓ 2 lần","chọn D").replaceAll("↑ 2 lần","chọn R") : str;
+            $("sub").innerHTML = this.app.phoneInput ? str.replaceAll("Space","Phanh").replaceAll("Enter","Bắt đầu").replaceAll("↓ 2 lần","chọn D").replaceAll("↑ 2 lần","chọn R") : str;
             this.last = str;
           }
           if (t > this.app.alertUntil) $("toast").hidden = true;
@@ -5262,7 +5238,7 @@
             !this.mapOpen &&
             (rev || v.gear === 3) &&
             v.speed < 7 &&
-            (v.feather || v.holding || rev || Math.abs(v.steer) > 1);
+            (v.brakeTime>0 || v.holding || rev || Math.abs(v.steer) > 1);
           for (const { k, line } of this.parkingLines) {
             line.visible = show;
             if (!show) continue;
@@ -5404,7 +5380,6 @@
                 game.phoneInput={
                   Space:m.brake===true,
                   pedal:m.brake===true && Number.isFinite(m.pressure)?clamp(m.pressure,.04,1):undefined,
-                  ShiftLeft:m.slow===true,
                   ArrowLeft:m.left===true,ArrowRight:m.right===true,
                   KeyW:m.gas===true,KeyS:m.gas===true,
                   wheel:Number.isFinite(m.angle)?clamp(m.angle,-540,540):null
@@ -5447,12 +5422,12 @@
         function pressure(){
           if(!press)return 0;
           const elapsed=performance.now()-press.start;
-          return press.manual ?? (.18+.82*clamp((elapsed-160)/720,0,1));
+          return brakePressure(elapsed/1000);
         }
         function showPressure(level){
           const value=Math.round(level*100)+"%";
           pedal.style.setProperty("--force",value);
-          $("pressureLabel").textContent=level?value:"Giữ hoặc kéo ↓";
+          $("pressureLabel").textContent=level?value:"Giữ để dừng";
         }
         const send=(action,index)=>{
           if(!link?.open)return;
@@ -5548,17 +5523,9 @@
           b.onpointerdown=e=>{
             if(b===pedal){
               if(press)return;
-              press={id:e.pointerId,start:performance.now(),y:e.clientY,manual:null};
+              press={id:e.pointerId,start:performance.now()};
             }
             b.setPointerCapture(e.pointerId);held.set(e.pointerId,b.dataset.hold);b.classList.add("live");send();
-          };
-          if(b===pedal)b.onpointermove=e=>{
-            if(press?.id!==e.pointerId)return;
-            const distance=e.clientY-press.y;
-            if(press.manual===null && Math.abs(distance)<10)return;
-            press.manual=clamp(pressure()+distance/Math.max(54,b.clientHeight*.48),.04,1);
-            press.y=e.clientY;
-            showPressure(press.manual);
           };
           b.onlostpointercapture=b.onpointercancel=b.onpointerup=e=>{
             if(!held.delete(e.pointerId))return;
@@ -5585,7 +5552,7 @@
         names.forEach((n,i)=>$("phStage").add(new Option((i+1)+". "+n,i)));
         $("phCar").onchange=e=>send("car",Number(e.target.value));
         $("phStage").onchange=e=>{send("stage",Number(e.target.value));menu.hidden=true};
-        $("more").onclick=()=>{release();menu.hidden=false};
+        $("driveInfo").onclick=()=>{release();menu.hidden=false};
         $("backPad").onclick=()=>menu.hidden=true;
         $("fullPad").onclick=async()=>{try{await document.documentElement.requestFullscreen();await screen.orientation.lock("landscape")}catch{}menu.hidden=true};
         $("quitPad").onclick=()=>quit("Đã ngắt kết nối.");
