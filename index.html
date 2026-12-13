@@ -2026,11 +2026,31 @@
         hall(25,-19,8,2);
         label(sc,"TRUNG TÂM SÁT HẠCH",15,5.86,-19,13.4,1.4).rotation.y=-Math.PI/2;
         label(sc,"KHU CHỜ THI",-31.16,3.65,17,7.8,1.15).rotation.y=Math.PI/2;
-        for(const [geo,{material,items}] of batches){
-          const mesh=new T.InstancedMesh(geo,material,items.length);
-          items.forEach(([matrix,color],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color)});
-          sc.add(mesh);
-        }
+        for(const [geo,{material,items}] of batches)addTiles(sc,geo,material,items);
+      }
+      function addTiles(sc,geo,material,items){
+          // Cull dense scenery per camera, including the shorter mirror frustums.
+          const tiles=new Map(),bounds=new T.Box3();
+          const split=items.length*(geo.index||geo.attributes.position).count>18000;
+          geo.computeBoundingBox();
+          for(const item of items){
+            const e=item[0].elements;
+            const key=split?Math.floor(e[12]/48)+","+Math.floor(e[14]/48):"all";
+            if(!tiles.has(key))tiles.set(key,[]);
+            tiles.get(key).push(item);
+          }
+          for(const tile of tiles.values()){
+            const geometry=geo.clone(),box=new T.Box3();
+            const mesh=new T.InstancedMesh(geometry,material,tile.length);
+            tile.forEach(([matrix,color],i)=>{
+              mesh.setMatrixAt(i,matrix);
+              if(color)mesh.setColorAt(i,color);
+              box.union(bounds.copy(geo.boundingBox).applyMatrix4(matrix));
+            });
+            geometry.boundingSphere=box.getBoundingSphere(new T.Sphere());
+            mesh.frustumCulled=true;
+            sc.add(mesh);
+          }
       }
       class World {
         constructor(c) {
@@ -2370,9 +2390,7 @@
             drop.push(m);
           });
           for (let arr of batches.values()) {
-            let m = new T.InstancedMesh(arr[0].geometry, arr[0].material, arr.length);
-            arr.forEach((q, i) => m.setMatrixAt(i, q.matrixWorld));
-            sc.add(m);
+            addTiles(sc,arr[0].geometry,arr[0].material,arr.map(q=>[q.matrixWorld]));
           }
           for (let m of drop) m.removeFromParent ? m.removeFromParent() : m.parent.remove(m);
         }
@@ -3285,7 +3303,7 @@
             brake: 0,
             rpm: 0,
             auto: 0,
-            spin: 0,
+            spin: 0, previousPose:null,
             pitch: 0,
             last: 0,
             steerTime: 0,
@@ -3382,7 +3400,8 @@
           } else if (this.speed < 1) rate = Math.min(rate, cfg.parkingSteer);
           if(Number.isFinite(h.wheel)){
             this.centering=false;
-            this.steer=K.steer*h.wheel/540;
+            const target=K.steer*h.wheel/540;
+            this.steer=Math.abs(target-this.steer)<.01?target:mix(this.steer,target,1-Math.exp(-dt/.034));
           }else this.steer = move(
             this.steer,
             (axis * K.steer) / (1 + (this.speed / 45) ** 2),
@@ -3426,15 +3445,23 @@
               )
             : 0;
         }
-        draw(t) {
-          this.root.position.set(this.x, groundHeight(this.x, this.z), this.z);
+        // Interpolate only the rendered pose. Physics, contacts and judging stay at 120 Hz.
+        rememberPose(){
+          const p=this.previousPose??={};
+          p.x=this.x;p.z=this.z;p.a=this.a;p.pitch=this.pitch;p.spin=this.spin;p.steer=this.steer;
+        }
+        draw(t,alpha=1) {
+          const p=this.previousPose||this;
+          const x=mix(p.x,this.x,alpha),z=mix(p.z,this.z,alpha);
+          const steer=mix(p.steer,this.steer,alpha),spin=mix(p.spin,this.spin,alpha);
+          this.root.position.set(x, groundHeight(x,z), z);
           this.root.rotation.order = "YXZ";
-          this.root.rotation.set(this.pitch, -this.a, 0);
+          this.root.rotation.set(mix(p.pitch,this.pitch,alpha), -mix(p.a,this.a,alpha), 0);
           for (let { pivot, wheel, j } of this.rubber) {
-            pivot.rotation.y = j < 0 ? -this.steer * rad : 0;
-            wheel.rotation.x = this.spin;
+            pivot.rotation.y = j < 0 ? -steer * rad : 0;
+            wheel.rotation.x = spin;
           }
-          this.steering.rotation.z = -this.steer * rad * (540/K.steer);
+          this.steering.rotation.z = -steer * rad * (540/K.steer);
           this.blink = (t * K.blink) % 1 < 0.5;
           for (let { k, lamp } of this.lights)
             lamp.material.color.set((this.hazard || this.signal === k) && this.blink ? 0xffae00 : 0x9a4116);
@@ -3655,17 +3682,19 @@
             });
           }
           for(const o of this.cars){
-            o.p=this.pose(o,o.s);
+            o.p=this.pose(o,o.s);o.prev=o.p;
             o.g.visible=multi && (o.slot!=null || Math.hypot(o.p.x-me.x,o.p.z-me.z)>9) &&
               !this.cars.some(a=>a.g.visible && overlap(o.p,o.width/2+.3,o.length/2+.6,a.p,a.width/2,a.length/2));
             this.draw(o);
           }
         }
-        draw(o){
-          const {x,z,a}=o.p;
+        draw(o,alpha=1){
+          const p=o.prev||o.p,q=o.p;
+          const x=mix(p.x,q.x,alpha),z=mix(p.z,q.z,alpha);
+          const a=p.a+Math.atan2(Math.sin(q.a-p.a),Math.cos(q.a-p.a))*alpha;
           const h=groundHeight(x,z);
           o.g.position.set(x,h,z);
-          const f=point(o.p,0,1),r=point(o.p,0,-1);
+          const f=point({x,z,a},0,1),r=point({x,z,a},0,-1);
           o.g.rotation.set(Math.atan((groundHeight(f.x,f.z)-groundHeight(r.x,r.z))/2),-a,0,"YXZ");
           o.brakes.color.set(!o.slot && o.slow?0xff3425:0x9f101d);
         }
@@ -4306,7 +4335,10 @@
         }
         capture(app, now) {
           if (now < this.next || app.mapOpen) return;
-          this.next = now + 1000 / (this.enabled ? K.view.mirrorRate : 8);
+          const interval=500/(this.enabled?K.view.mirrorRate:8);
+          const first=!this.next;
+          this.next=first?now+interval:Math.max(now,this.next+interval);
+          this.side=first?0:1-this.side;
           const { v, renderer: r, world } = app,
             oldShell = v.shell.visible;
           const pose = (x, y, f) => v.root.localToWorld(new T.Vector3(x, y, -f));
@@ -4315,6 +4347,7 @@
           const density = world.scene.fog.density;
           world.scene.fog.density = 0.009;
           for (const m of this.items) {
+            if(!first && m!==this.items[this.side])continue;
             const k = m.side;
             m.cam.position.copy(pose(k*(D.width/2+.179),1.08+(D.height-1.475)*.78,D.base/2+.655-(model.id===1?.11:0)));
             m.cam.lookAt(pose(k * 3.93, v.gear === 1 ? -1.18 : -0.43, -3.4));
@@ -5306,15 +5339,20 @@
         }
         frame(now) {
           this.checkPad?.();
-          this.acc += Math.min(0.25, (now - this.last) / 1000);
+          this.acc += clamp((now - this.last) / 1000,0,0.25);
           this.last = now;
           while (this.acc >= K.dt) {
-            if (!this.mapOpen && !this.paused && !this.ex.done) this.tick();
+            if (!this.mapOpen && !this.paused && !this.ex.done){
+              this.v.rememberPose();
+              if(this.multi)for(const o of this.traffic.cars)o.prev=o.p;
+              this.tick();
+            }
             this.acc -= K.dt;
           }
           this.audio.update(this.v, this.t, this.mapOpen || this.paused || this.ex.done);
-          this.v.draw(this.t);
-          for(const o of this.traffic.cars)if(o.g.visible)this.traffic.draw(o);
+          const alpha=this.paused||this.mapOpen||this.ex.done?1:this.acc/K.dt;
+          this.v.draw(this.t,alpha);
+          for(const o of this.traffic.cars)if(o.g.visible)this.traffic.draw(o,alpha);
           this.drawTrail();
           this.rig.intro = move(
             this.rig.intro,
@@ -5457,6 +5495,7 @@
           $("wheelNumber").textContent=Math.round(angle)+"°";
         };
         const motion=$("motionLook"),status=$("motionStatus");
+        let wheelUntil=0;
         let needsPermission=false,tracking=false,zero=null,heading=null,headLook=0,sensorTimer;
         function centerView(){
           $("straightLook").textContent=heading===null?"Dựng máy lên":"Căn giữa";
@@ -5531,7 +5570,7 @@
           link.send({kind:"pad",action,index,brake:force>0,pressure:force,gas:keys.includes("gas") && !force,
 
             headLook:menu.hidden?headLook:0,
-            angle:finger===null?null:angle});
+            angle:finger===null && performance.now()>=wheelUntil?null:angle});
         };
         const rail=$("transmission"),marks=rail.querySelectorAll("b");
         let dragId=null;
@@ -5574,7 +5613,7 @@
         };
         function release(){
           restoreGear();
-          held.clear();finger=null;press=null;showPressure(0);
+          held.clear();finger=null;wheelUntil=0;press=null;showPressure(0);
           document.querySelectorAll("[data-hold]").forEach(b=>b.classList.remove("live"));send();
         }
         function quit(msg){
@@ -5638,7 +5677,7 @@
             });
           }catch{fail()}
         };
-        setInterval(()=>{if(link?.open){if(performance.now()-last>4000)quit("Mất liên lạc. Hãy ghép lại bằng mã mới.");else send()}},65);
+        setInterval(()=>{if(link?.open){if(performance.now()-last>4000)quit("Mất liên lạc. Hãy ghép lại bằng mã mới.");else send()}},32);
         function direction(e){
           const r=rim.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
           return Math.hypot(x,y)<18?null:Math.atan2(y,x)/rad;
@@ -5657,7 +5696,10 @@
           prev=q;
         };
         $("rimBox").onlostpointercapture=e=>{
-          if(finger===e.pointerId){send();finger=null;syncAfter=performance.now()+130;send()}
+          if(finger===e.pointerId){
+            finger=null;wheelUntil=performance.now()+80;syncAfter=wheelUntil+100;
+            send();
+          }
         };
         for(const b of document.querySelectorAll("[data-hold]")){
           b.onpointerdown=e=>{
@@ -5681,7 +5723,7 @@
             else if(tracking)centerView();
           }
           if(k==="Enter")k=current.done?"F2":current.map?"KeyM":current.paused?"KeyP":k;
-          if(k==="KeyX")finger=null;
+          if(k==="KeyX"){finger=null;wheelUntil=0}
           send(k);
           if(["KeyM","KeyR","F2","KeyP"].includes(k))menu.hidden=true;
           };
