@@ -967,6 +967,8 @@
       #pressureLabel{font-size:clamp(10px,1.6vw,13px);font-weight:600}
       #controls #pedals #brakePedal.live{color:white;background:linear-gradient(to bottom,#b24350 var(--force),#482334 var(--force));border-color:#ff9f98}
       #controls #pedals .live{background:#ffda43;color:#15283e}
+      #motionStatus{align-self:center;text-align:center;font:13px/1.35 Arial;color:#c5d9eb}
+      #controls #centerPad:disabled{opacity:.5}
       #phMenu{position:fixed;inset:0;padding:12px 4vw;background:#0b1d30;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(42px,1fr);gap:8px;overflow:auto;touch-action:pan-y}
       #controls #phMenu button,#controls #phMenu select{font-size:14px;touch-action:manipulation}
       @media(orientation:portrait){
@@ -1035,9 +1037,12 @@
             <div id="pedals"><button id="brakePedal" data-hold="Space">PHANH<span id="pressureLabel">Giữ để dừng</span></button><button data-hold="gas">GA</button></div>
           </div>
         </div>
-        <div class="phrow"><button data-act="KeyC">Góc nhìn</button><button data-act="KeyG">Gương</button><button data-act="KeyP">Tạm dừng</button></div>
+        <div class="phrow"><button data-act="KeyC">Góc nhìn</button><button id="straightLook" hidden>Nhìn thẳng</button><button data-act="KeyG">Gương</button><button data-act="KeyP">Tạm dừng</button></div>
         <div id="phMenu" hidden>
           <button id="backPad" class="hot">Về vô lăng</button>
+          <button id="motionLook" aria-pressed="false">Nhìn bằng xoay máy · Tắt</button>
+          <div id="motionStatus" role="status">Hướng màn hình về phía bạn rồi bật cảm biến.</div>
+          <button id="centerPad" disabled>Đặt hướng thẳng</button>
           <button id="fullPad">Toàn màn hình</button><button id="quitPad">Ngắt kết nối</button>
           <button data-act="KeyT"></button><button data-act="KeyY"></button><select id="phCar" aria-label="Chọn xe"></select>
           <button data-act="KeyB"></button><button data-act="KeyL"></button><button data-act="AudioToggle"></button>
@@ -4342,7 +4347,8 @@
           this.views = ["Góc nhìn sau", "Trong cabin", "Từ trên cao", "Toàn cảnh sân"];
         }
         update(v, h, dt) {
-          const side = this.pointerLook || Number(!!h.ArrowRight) - Number(!!h.ArrowLeft);
+          const side = this.pointerLook || Number(!!h.ArrowRight) - Number(!!h.ArrowLeft) ||
+            (this.mode===1 ? h.headLook || 0 : 0);
           this.look = move(this.look, side, dt / K.view.lookTime);
           let m = this.mode,
             c = this.cam;
@@ -5413,6 +5419,7 @@
                   Space:m.brake===true,
                   pedal:m.brake===true && Number.isFinite(m.pressure)?clamp(m.pressure,.04,1):undefined,
                   ArrowLeft:m.left===true,ArrowRight:m.right===true,
+                  headLook:Number.isFinite(m.headLook)?clamp(m.headLook,-1,1):0,
                   KeyW:m.gas===true,KeyS:m.gas===true,
                   wheel:Number.isFinite(m.angle)?clamp(m.angle,-540,540):null
                 };
@@ -5449,6 +5456,55 @@
           rim.style.transform="rotate("+angle+"deg)";
           $("wheelNumber").textContent=Math.round(angle)+"°";
         };
+        const motion=$("motionLook"),status=$("motionStatus");
+        let tracking=false,zero=null,heading=null,headLook=0,sensorTimer;
+        function centerView(){
+          zero=heading;
+          headLook=0;
+          status.textContent=zero===null?"Dựng máy lên, hướng màn hình về phía bạn.":"Đã căn giữa · Xoay máy để nhìn trong cabin.";
+        }
+        function orientation(e){
+          if(!tracking||![e.alpha,e.beta,e.gamma].every(Number.isFinite))return;
+          clearTimeout(sensorTimer);
+          // Project the screen normal onto the horizontal plane, ignoring rotation about the screen axis.
+          const beta=e.beta*rad,gamma=e.gamma*rad;
+          const x=Math.sin(gamma),y=Math.sin(beta)*Math.cos(gamma);
+          if(Math.hypot(x,y)<.38){
+            heading=null;
+            if(zero!==null)centerView();
+            return;
+          }
+          heading=e.alpha+Math.atan2(x,y)/rad;
+          if(zero===null)centerView();
+          const delta=((zero-heading+900)%360)-180;
+          headLook=Math.sign(delta)*clamp((Math.abs(delta)-5)/35,0,1);
+        }
+        function setTracking(on,message){
+          tracking=on;
+          clearTimeout(sensorTimer);
+          window.removeEventListener("deviceorientation",orientation);
+          headLook=0;zero=heading=null;
+          motion.textContent="Nhìn bằng xoay máy · "+(on?"Bật":"Tắt");
+          motion.setAttribute("aria-pressed",String(on));
+          motion.classList.toggle("live",on);
+          $("straightLook").hidden=!on;
+          $("centerPad").disabled=!on;
+          status.textContent=message;
+          if(on){
+            window.addEventListener("deviceorientation",orientation);
+            sensorTimer=setTimeout(()=>setTracking(false,"Không nhận được cảm biến. Kiểm tra quyền chuyển động hoặc dùng nút Nhìn."),3500);
+          }
+        }
+        motion.onclick=async()=>{
+          if(tracking)return setTracking(false,"Dùng hai nút Nhìn để quan sát.");
+          const api=window.DeviceOrientationEvent,id=session;
+          if(!api||!window.isSecureContext)return setTracking(false,"Cần trình duyệt hỗ trợ cảm biến và kết nối HTTPS.");
+          try{
+            if(typeof api.requestPermission==="function"&&await api.requestPermission()!=="granted")throw Error();
+            if(id===session)setTracking(true,"Dựng máy lên, hướng màn hình về phía bạn.");
+          }catch{setTracking(false,"Hãy cho phép truy cập cảm biến chuyển động trong trình duyệt.")}
+        };
+        $("centerPad").onclick=$("straightLook").onclick=centerView;
         const pedal=$("brakePedal");
         let press=null;
         function pressure(){
@@ -5468,6 +5524,7 @@
           if(press)showPressure(force);
           link.send({kind:"pad",action,index,brake:force>0,pressure:force,gas:keys.includes("gas") && !force,
             left:keys.includes("ArrowLeft"),right:keys.includes("ArrowRight"),
+            headLook:menu.hidden?headLook:0,
             angle:finger===null?null:angle});
         };
         const rail=$("transmission"),marks=rail.querySelectorAll("b");
@@ -5515,6 +5572,7 @@
           document.querySelectorAll("[data-hold]").forEach(b=>b.classList.remove("live"));send();
         }
         function quit(msg){
+          setTracking(false,"Hướng màn hình về phía bạn rồi bật cảm biến.");
           session++;clearTimeout(timeout);
           if(link?.open)link.send({kind:"pad",leave:true});
           link=null;release();
