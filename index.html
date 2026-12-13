@@ -5496,8 +5496,8 @@
       function setupPhone(){
         $("ui").hidden=true;$("remoteRoot").hidden=false;
         document.title="Vô lăng · Sa hình 3D";
-        const menu=$("phMenu"),rim=$("rim"),held=new Map();
-        let link,peer,timeout,last=0,angle=0,finger=null,prev=0,session=0,current={},syncAfter=0;
+        const menu=$("phMenu"),rim=$("rim"),wheelTouches=new Map(),gasTouches=new Set(),brakeTouches=new Map();
+        let link,peer,timeout,last=0,angle=0,session=0,current={},syncAfter=0;
         const showAngle=()=>{
           rim.style.transform="rotate("+angle+"deg)";
           $("wheelNumber").textContent=Math.round(angle)+"°";
@@ -5559,26 +5559,27 @@
         $("centerPad").onclick=centerView;
         $("straightLook").onclick=()=>tracking?centerView():enableMotion();
         const pedal=$("brakePedal");
-        let press=null;
+        let fullBrake=false;
         function showPressure(){
-          const stop=press&&(press.stop||current.urgent||current.stopping);
+          const press=brakeTouches.size>0;
+          const stop=press&&(fullBrake||current.urgent||current.stopping);
           pedal.style.setProperty("--force",press?Math.round((current.force||0)*100)+"%":"0%");
           $("pressureLabel").textContent=!press?"Giữ để rà · Vuốt để dừng":stop?"Giữ để dừng":"Đang rà · Vuốt để dừng";
         }
         pedal.onpointermove=e=>{
-          if(press?.id!==e.pointerId||press.stop)return;
-          if(Math.abs(e.clientY-press.y)>=24){
-            press.stop=true;
+          const startY=brakeTouches.get(e.pointerId);
+          if(startY===undefined||fullBrake)return;
+          if(Math.abs(e.clientY-startY)>=24){
+            fullBrake=true;
             showPressure();send();
           }
         };
         const send=(action,index)=>{
           if(!link?.open)return;
-          const keys=[...held.values()];
-          link.send({kind:"pad",action,index,brake:!!press,stopBrake:!!press?.stop,gas:keys.includes("gas") && !press,
-
+          const brake=brakeTouches.size>0;
+          link.send({kind:"pad",action,index,brake,stopBrake:fullBrake,gas:gasTouches.size>0 && !brake,
             headLook:menu.hidden?headLook:0,
-            angle:finger===null && performance.now()>=wheelUntil?null:angle});
+            angle:!wheelTouches.size && performance.now()>=wheelUntil?null:angle});
         };
         const rail=$("transmission"),marks=rail.querySelectorAll("b");
         let dragId=null;
@@ -5621,7 +5622,8 @@
         };
         function release(){
           restoreGear();
-          held.clear();finger=null;wheelUntil=0;press=null;showPressure();
+          wheelTouches.clear();gasTouches.clear();brakeTouches.clear();
+          wheelUntil=0;fullBrake=false;showPressure();
           document.querySelectorAll("[data-hold]").forEach(b=>b.classList.remove("live"));send();
         }
         function quit(msg){
@@ -5636,7 +5638,7 @@
         function update(s){
           if(s.urgent && !current.urgent){menu.hidden=true;navigator.vibrate?.([160,100,160])}
           current=s;last=performance.now();
-          if(press)showPressure();
+          if(brakeTouches.size)showPressure();
           const hazard=$("hazardPad");
           hazard.setAttribute("aria-pressed",String(s.hazard));
           hazard.classList.toggle("flash",s.hazard && s.blink);
@@ -5644,7 +5646,7 @@
           hazard.lastElementChild.textContent=s.hazard?"Đang bật":"Khẩn cấp";
           if(dragId===null)paintGear(s.target??s.gear);
           $("speedText").textContent="PRND"[s.gear]+(s.target!=null?" → "+"PRND"[s.target]:"")+" · "+s.km+" km/h";
-          if(finger===null && last>syncAfter){angle=s.angle;showAngle()}
+          if(!wheelTouches.size && last>syncAfter){angle=s.angle;showAngle()}
           const labels={KeyP:s.paused?"Tiếp tục":"Tạm dừng",KeyT:s.free?"Lái tự do":"Thi sa hình",KeyY:s.multi?"Sân nhiều xe":"Lái một mình",
             KeyB:s.easy?"Ga êm":"Ga trực tiếp",KeyL:"Tự trả lái "+(s.auto?"bật":"tắt"),AudioToggle:s.sound?"Âm thanh bật":"Âm thanh tắt",
             KeyM:s.map?"Đóng bản đồ":"Bản đồ",Enter:s.done?"Thi lại":s.map?"Đóng bản đồ":s.paused?"Tiếp tục":s.on?"Đang lái":"Bắt đầu"};
@@ -5691,37 +5693,50 @@
           const r=rim.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
           return Math.hypot(x,y)<18?null:Math.atan2(y,x)/rad;
         }
-        $("rimBox").onpointerdown=e=>{
-          if(finger!==null)return;
-          finger=e.pointerId;prev=direction(e);e.currentTarget.setPointerCapture(finger);send();
+        const wheelPad=$("rimBox");
+        // Each pointer keeps its own angle. Adding or lifting a finger never resets the wheel.
+        wheelPad.onpointerdown=e=>{
+          if(e.button!==0)return;
+          wheelPad.setPointerCapture(e.pointerId);
+          wheelTouches.set(e.pointerId,direction(e));
+          send();
         };
-        $("rimBox").onpointermove=e=>{
-          if(e.pointerId!==finger)return;
-          const q=direction(e);
+        wheelPad.onpointermove=e=>{
+          if(!wheelTouches.has(e.pointerId))return;
+          const prev=wheelTouches.get(e.pointerId),q=direction(e);
+          wheelTouches.set(e.pointerId,q);
           if(q!==null&&prev!==null){
-            angle=clamp(angle+((q-prev+540)%360-180),-540,540);
+            const delta=(q-prev+540)%360-180;
+            angle=clamp(angle+delta/wheelTouches.size,-540,540);
             showAngle();
           }
-          prev=q;
         };
-        $("rimBox").onlostpointercapture=e=>{
-          if(finger===e.pointerId){
-            finger=null;wheelUntil=performance.now()+80;syncAfter=wheelUntil+100;
-            send();
-          }
+        wheelPad.onpointerup=wheelPad.onpointercancel=wheelPad.onlostpointercapture=e=>{
+          if(!wheelTouches.delete(e.pointerId)||wheelTouches.size)return;
+          wheelUntil=performance.now()+(e.type==="pointerup"?80:0);
+          syncAfter=wheelUntil+100;
+          send();
         };
         for(const b of document.querySelectorAll("[data-hold]")){
+          const touches=b===pedal?brakeTouches:gasTouches;
           b.onpointerdown=e=>{
+            if(e.button!==0)return;
+            b.setPointerCapture(e.pointerId);
             if(b===pedal){
-              if(press)return;
-              press={id:e.pointerId,y:e.clientY,stop:false};showPressure();
-            }
-            b.setPointerCapture(e.pointerId);held.set(e.pointerId,b.dataset.hold);b.classList.add("live");send();
+              brakeTouches.set(e.pointerId,e.clientY);
+              showPressure();
+            }else gasTouches.add(e.pointerId);
+            b.classList.add("live");
+            send();
           };
           b.onlostpointercapture=b.onpointercancel=b.onpointerup=e=>{
-            if(!held.delete(e.pointerId))return;
-            if(press?.id===e.pointerId){press=null;showPressure()}
-            b.classList.toggle("live",[...held.values()].includes(b.dataset.hold));send();
+            if(!touches.delete(e.pointerId))return;
+            if(b===pedal){
+              if(!brakeTouches.size)fullBrake=false;
+              showPressure();
+            }
+            b.classList.toggle("live",touches.size>0);
+            send();
           };
         }
         for(const b of document.querySelectorAll("[data-act]")){
@@ -5732,7 +5747,7 @@
             else if(tracking)centerView();
           }
           if(k==="Enter")k=current.done?"F2":current.map?"KeyM":current.paused?"KeyP":k;
-          if(k==="KeyX"){finger=null;wheelUntil=0}
+          if(k==="KeyX"){wheelTouches.clear();wheelUntil=0}
           send(k);
           if(["KeyM","KeyR","F2","KeyP"].includes(k))menu.hidden=true;
           };
@@ -5741,7 +5756,10 @@
             if(e.pointerType!=="touch"||b.disabled||(needsPermission&&b.id==="ignition"))return;
             touched=performance.now();trigger();
           };
-          b.onclick=()=>{if(performance.now()-touched>650)trigger()};
+          b.onclick=e=>{
+            if(e.pointerType==="touch"&&!(needsPermission&&b.id==="ignition"))return;
+            if(performance.now()-touched>650)trigger();
+          };
         }
         for(const [i,m] of fleet.entries())$("phCar").add(new Option(m.name,i));
         names.forEach((n,i)=>$("phStage").add(new Option((i+1)+". "+n,i)));
@@ -5752,6 +5770,7 @@
         $("fullPad").onclick=async()=>{try{await document.documentElement.requestFullscreen();await screen.orientation.lock("landscape")}catch{}menu.hidden=true};
         $("quitPad").onclick=()=>quit("Đã ngắt kết nối.");
         $("controls").oncontextmenu=e=>e.preventDefault();
+        window.addEventListener("blur",()=>{if(link?.open)release()});
         window.addEventListener("pagehide",()=>quit("Đã rời bộ điều khiển."));
         document.addEventListener("visibilitychange",()=>{if(document.hidden&&link)quit("Điện thoại đã ẩn trang. Hãy ghép lại bằng mã mới.")});
         if(/^#\d{8}$/.test(location.hash)){
