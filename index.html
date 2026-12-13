@@ -1028,7 +1028,7 @@
           <div class="phCol">
             <button id="ignition" data-act="Enter" class="hot">Bắt đầu</button>
             <button data-act="KeyX">Trả thẳng</button>
-            <button data-hold="ArrowLeft">← Nhìn</button><button data-hold="ArrowRight">Nhìn →</button>
+            <button id="straightLook">Căn giữa</button>
           </div>
           <div class="phCol">
             <div id="transmission" role="slider" tabindex="0" aria-label="Kéo để chuyển số" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
@@ -1037,7 +1037,7 @@
             <div id="pedals"><button id="brakePedal" data-hold="Space">PHANH<span id="pressureLabel">Giữ để dừng</span></button><button data-hold="gas">GA</button></div>
           </div>
         </div>
-        <div class="phrow"><button data-act="KeyC">Góc nhìn</button><button id="straightLook" hidden>Nhìn thẳng</button><button data-act="KeyG">Gương</button><button data-act="KeyP">Tạm dừng</button></div>
+        <div class="phrow"><button data-act="KeyC">Góc nhìn</button><button data-act="KeyG">Gương</button><button data-act="KeyP">Tạm dừng</button></div>
         <div id="phMenu" hidden>
           <button id="backPad" class="hot">Về vô lăng</button>
           <button id="motionLook" aria-pressed="false">Nhìn bằng xoay máy · Tắt</button>
@@ -5457,8 +5457,9 @@
           $("wheelNumber").textContent=Math.round(angle)+"°";
         };
         const motion=$("motionLook"),status=$("motionStatus");
-        let tracking=false,zero=null,heading=null,headLook=0,sensorTimer;
+        let needsPermission=false,tracking=false,zero=null,heading=null,headLook=0,sensorTimer;
         function centerView(){
+          $("straightLook").textContent=heading===null?"Dựng máy lên":"Căn giữa";
           zero=heading;
           headLook=0;
           status.textContent=zero===null?"Dựng máy lên, hướng màn hình về phía bạn.":"Đã căn giữa · Xoay máy để nhìn trong cabin.";
@@ -5487,24 +5488,26 @@
           motion.textContent="Nhìn bằng xoay máy · "+(on?"Bật":"Tắt");
           motion.setAttribute("aria-pressed",String(on));
           motion.classList.toggle("live",on);
-          $("straightLook").hidden=!on;
+          $("straightLook").textContent=on?"Dựng máy lên":"Bật cảm biến";
           $("centerPad").disabled=!on;
           status.textContent=message;
           if(on){
             window.addEventListener("deviceorientation",orientation);
-            sensorTimer=setTimeout(()=>setTracking(false,"Không nhận được cảm biến. Kiểm tra quyền chuyển động hoặc dùng nút Nhìn."),3500);
+            sensorTimer=setTimeout(()=>setTracking(false,"Không nhận được cảm biến. Kiểm tra quyền chuyển động rồi thử lại."),3500);
           }
         }
-        motion.onclick=async()=>{
-          if(tracking)return setTracking(false,"Dùng hai nút Nhìn để quan sát.");
+        async function enableMotion(){
+          needsPermission=false;
           const api=window.DeviceOrientationEvent,id=session;
           if(!api||!window.isSecureContext)return setTracking(false,"Cần trình duyệt hỗ trợ cảm biến và kết nối HTTPS.");
           try{
             if(typeof api.requestPermission==="function"&&await api.requestPermission()!=="granted")throw Error();
             if(id===session)setTracking(true,"Dựng máy lên, hướng màn hình về phía bạn.");
-          }catch{setTracking(false,"Hãy cho phép truy cập cảm biến chuyển động trong trình duyệt.")}
+          }catch{if(id===session)setTracking(false,"Hãy cho phép truy cập cảm biến chuyển động trong trình duyệt.")}
         };
-        $("centerPad").onclick=$("straightLook").onclick=centerView;
+        motion.onclick=()=>tracking?setTracking(false,"Đã tắt cảm biến xoay máy."):enableMotion();
+        $("centerPad").onclick=centerView;
+        $("straightLook").onclick=()=>tracking?centerView():enableMotion();
         const pedal=$("brakePedal");
         let press=null;
         function pressure(){
@@ -5523,7 +5526,7 @@
           const force=pressure();
           if(press)showPressure(force);
           link.send({kind:"pad",action,index,brake:force>0,pressure:force,gas:keys.includes("gas") && !force,
-            left:keys.includes("ArrowLeft"),right:keys.includes("ArrowRight"),
+
             headLook:menu.hidden?headLook:0,
             angle:finger===null?null:angle});
         };
@@ -5621,6 +5624,9 @@
               c.on("open",()=>{
                 if(session!==id)return;
                 link=c;clearTimeout(timeout);last=performance.now();
+                needsPermission=typeof window.DeviceOrientationEvent?.requestPermission==="function";
+                if(needsPermission)setTracking(false,"Nhấn Bắt đầu để cấp quyền cảm biến.");
+                else enableMotion();
                 $("mobile").hidden=true;$("controls").hidden=false;send();
                 navigator.wakeLock?.request("screen").catch(()=>{});
               });
@@ -5667,6 +5673,10 @@
         for(const b of document.querySelectorAll("[data-act]")){
           const trigger=()=>{
           let k=b.dataset.act;
+          if(k==="Enter"&&current.idle){
+            if(needsPermission)enableMotion();
+            else if(tracking)centerView();
+          }
           if(k==="Enter")k=current.done?"F2":current.map?"KeyM":current.paused?"KeyP":k;
           if(k==="KeyX")finger=null;
           send(k);
@@ -5674,7 +5684,7 @@
           };
           let touched=-Infinity;
           b.onpointerdown=e=>{
-            if(e.pointerType!=="touch"||b.disabled)return;
+            if(e.pointerType!=="touch"||b.disabled||(needsPermission&&b.id==="ignition"))return;
             touched=performance.now();trigger();
           };
           b.onclick=()=>{if(performance.now()-touched>650)trigger()};
